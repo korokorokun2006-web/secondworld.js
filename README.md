@@ -5,7 +5,7 @@
 [![WebGL](https://shields.io)]()
 
 **Pure, zero-dependency, single-file native WebGL & Web Audio 2D game engine.**  
-Part of the *Dimensional World Engines* series alongside [Thirdworld.js (3D)](https://github.com) and [Fourworld.js (4D)](https://github.com).
+Part of the *Dimensional World Engines* series alongside [Thirdworld.js (3D)](https://github.com/korokorokun2006-web/thirdworld.js) and [Fourworld.js (4D)](https://github.com/korokorokun2006-web/fourworld.js).
 
 ## ✨ Key Features (22 Chapters, All-in-One)
 - **Zero External Dependencies & Single-File**: Built 100% from scratch on WebGL 1.0/2.0 and Web Audio API.
