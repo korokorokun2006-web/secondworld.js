@@ -2,7 +2,7 @@
 
 [![License: MIT](https://shields.io)](LICENSE)
 [![Zero Dependencies](https://shields.io)]()
-[![WebGL](https://shields.io)]()
+[![WebGL](https://shields.io)](index.html)
 
 **Pure, zero-dependency, single-file native WebGL & Web Audio 2D game engine.**  
 Part of the *Dimensional World Engines* series alongside [Thirdworld.js (3D)](https://github.com/korokorokun2006-web/thirdworld.js) and [Fourworld.js (4D)](https://github.com/korokorokun2006-web/fourworld.js).
