@@ -1,206 +1,1254 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>secondworld.js - 2D Pixel Physics & Weather</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #0d1117; color: #c9d1d9; font-family: monospace; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
-  #ui {
-    position: fixed; top: 16px; left: 16px; pointer-events: none;
-    background: rgba(13, 17, 23, 0.8); padding: 12px 16px; border: 1px solid #30363d; border-radius: 6px;
-  }
-  h1 { font-size: 16px; color: #58a6ff; margin-bottom: 6px; }
-  p { font-size: 12px; line-height: 1.5; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORM DIGGER - 2Dアクション・サンドボックス (Secondworld.js)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070b14;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      color: #e8f1ff;
+    }
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+    }
+
+    /* 画面左上：シンプルで視認性の高い日本語HUD */
+    #hud-top-left {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      width: 280px;
+      padding: 10px 12px;
+      background: rgba(8, 13, 24, 0.78);
+      border: 1px solid rgba(96, 185, 255, 0.35);
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .hud-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6ee7ff;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .hud-label {
+      color: #93acc9;
+    }
+    .hud-val {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .weather-badge {
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .weather-badge.gale {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .weather-badge.rain {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+    .weather-badge.storm {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 3px 0 6px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.1s linear;
+    }
+    .bar-fill.energy {
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    }
+    .hud-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 6px 0;
+    }
+    .hud-controls {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .hud-controls kbd {
+      display: inline-block;
+      padding: 0 4px;
+      font-size: 10px;
+      font-family: monospace;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      color: #f8fafc;
+    }
+
+    /* 中央オーバーレイ（ゲームオーバー / ステージクリア） */
+    #overlay-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 16, 0.62);
+      backdrop-filter: blur(4px);
+    }
+    #overlay-banner.active {
+      display: flex;
+    }
+    .banner-card {
+      text-align: center;
+      padding: 28px 36px;
+      background: rgba(12, 19, 34, 0.92);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      max-width: 400px;
+    }
+    .banner-card h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #67e8f9;
+    }
+    .banner-card p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+    .banner-btn {
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #06121e;
+      background: #38bdf8;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .banner-btn:hover {
+      background: #7dd3fc;
+    }
+  </style>
 </head>
 <body>
-<div id="ui">
-  <h1>secondworld.js // 2D Pixel Physics & Weather</h1>
-  <p>[左ドラッグ] 地形破壊 (クレーター生成)</p>
-  <p>[右ドラッグ] 砂粒子ドロップ</p>
-  <p>[W キー] 天候切替 (晴れ / 豪雨 / 嵐)</p>
-</div>
-<canvas id="glcanvas"></canvas>
+  <canvas id="game-canvas"></canvas>
 
-<script>
-const canvas = document.getElementById('glcanvas');
-const gl = canvas.getContext('webgl');
+  <div id="hud-top-left">
+    <div class="hud-title">
+      <span>STORM DIGGER</span>
+      <span id="hud-sector">SECTOR 1</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">現在の天候</span>
+      <span id="hud-weather" class="weather-badge">快晴・微風</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">風速 / 水位</span>
+      <span id="hud-env" class="hud-val">0 m/s / 低</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">スコア</span>
+      <span id="hud-score" class="hud-val">0</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">コア回収 / 目標</span>
+      <span id="hud-cores" class="hud-val">0 / 5</span>
+    </div>
+    <div class="hud-row" style="margin-top:4px;">
+      <span class="hud-label">機体耐久 (HP)</span>
+      <span id="hud-hp-text" class="hud-val">100%</span>
+    </div>
+    <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill"></div></div>
+    <div class="hud-row">
+      <span class="hud-label">ボム・ビルドエネルギー</span>
+      <span id="hud-en-text" class="hud-val">100%</span>
+    </div>
+    <div class="bar-wrap"><div id="hud-en-bar" class="bar-fill energy"></div></div>
 
-const W = 320, H = 180;
-const grid = new Uint8Array(W * H); // 0: 空, 1: 岩盤, 2: 土, 3: 砂, 4: 水
-let weather = 1; // 0: Clear, 1: Rain, 2: Storm
-let time = 0;
+    <div class="hud-divider"></div>
+    <div class="hud-controls">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動・上昇</div>
+      <div><kbd>左クリック</kbd> 地形掘削レーザー (土・砂・岩)</div>
+      <div><kbd>右クリック</kbd> / <kbd>E</kbd> 補強ブロック設置</div>
+      <div><kbd>Space</kbd> 衝撃ボム (岩を広範囲破壊)</div>
+      <div><kbd>R</kbd> リスタート / <kbd>M</kbd> 音量切替</div>
+    </div>
+  </div>
 
-// 初期地形の自動生成
-for (let x = 0; x < W; x++) {
-  const h = Math.floor(H * 0.45 + Math.sin(x * 0.04) * 20 + Math.cos(x * 0.11) * 8);
-  for (let y = 0; y < H; y++) {
-    if (y > h + 25) grid[y * W + x] = 1;
-    else if (y > h) grid[y * W + x] = 2;
-  }
-}
+  <div id="overlay-banner">
+    <div class="banner-card">
+      <h2 id="banner-title">SECTOR CLEAR!</h2>
+      <p id="banner-desc"></p>
+      <button id="banner-btn" class="banner-btn">次のセクターへ</button>
+    </div>
+  </div>
 
-// WebGLシェーダ設定
-const vsSource = `
-  attribute vec2 a_pos;
-  varying vec2 v_uv;
-  void main() {
-    v_uv = a_pos * 0.5 + 0.5;
-    v_uv.y = 1.0 - v_uv.y;
-    gl_Position = vec4(a_pos, 0.0, 1.0);
-  }
-`;
+  <script type="module">
+    import SW from './secondworld.js';
 
-const fsSource = `
-  precision mediump float;
-  uniform sampler2D u_tex;
-  uniform float u_time;
-  uniform int u_weather;
-  varying vec2 v_uv;
+    // ========================================================================
+    // 定数・マテリアル定義 (ピクセル単位セルシミュレーション)
+    // ========================================================================
+    const WORLD_W = 1600;
+    const WORLD_H = 800;
+    const PIXEL_SCALE = 4; // 400 x 200 セル (60fps維持しつつ高精細)
+    const GRID_W = WORLD_W / PIXEL_SCALE;
+    const GRID_H = WORLD_H / PIXEL_SCALE;
 
-  float rand(vec2 co) {
-    return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
-  }
+    const MAT_AIR = 0;
+    const MAT_ROCK = 1;
+    const MAT_DIRT = 2;
+    const MAT_SAND = 3;
+    const MAT_WATER = 4;
+    const MAT_BLOCK = 5; // プレイヤーが設置する補強ブロック
 
-  void main() {
-    vec4 cell = texture2D(u_tex, v_uv);
-    float id = floor(cell.r * 255.0 + 0.5);
-    vec3 sky = mix(vec3(0.05, 0.08, 0.14), vec3(0.15, 0.22, 0.35), 1.0 - v_uv.y);
-    if (u_weather == 2) sky *= 0.6;
+    // 天候フェーズ定義
+    const WEATHER_PHASES = [
+      { id: 'clear', label: '快晴・微風', badge: '', type: 'none', intensity: 0, wind: -25, rainRate: 0, floodRate: -2, duration: 15 },
+      { id: 'gale',  label: '強風・砂嵐', badge: 'gale', type: 'sandstorm', intensity: 0.9, wind: -340, rainRate: 0, floodRate: 0, duration: 16 },
+      { id: 'rain',  label: '豪雨・増水', badge: 'rain', type: 'rain', intensity: 1.0, wind: -130, rainRate: 22, floodRate: 9.5, duration: 18 },
+      { id: 'storm', label: '雷雨・落雷警報', badge: 'storm', type: 'rain', intensity: 1.0, wind: 260, rainRate: 30, floodRate: 13.0, duration: 18 },
+    ];
 
-    vec3 col = sky;
-    float noise = rand(floor(v_uv * vec2(320.0, 180.0)));
+    // ========================================================================
+    // DOM参照
+    // ========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const hudSector = document.getElementById('hud-sector');
+    const hudWeather = document.getElementById('hud-weather');
+    const hudEnv = document.getElementById('hud-env');
+    const hudScore = document.getElementById('hud-score');
+    const hudCores = document.getElementById('hud-cores');
+    const hudHpText = document.getElementById('hud-hp-text');
+    const hudHpBar = document.getElementById('hud-hp-bar');
+    const hudEnText = document.getElementById('hud-en-text');
+    const hudEnBar = document.getElementById('hud-en-bar');
 
-    if (id == 1.0) col = vec3(0.25, 0.27, 0.32) + noise * 0.05;      // 岩盤
-    else if (id == 2.0) col = vec3(0.36, 0.24, 0.16) + noise * 0.06; // 土
-    else if (id == 3.0) col = vec3(0.85, 0.72, 0.42) + noise * 0.08; // 砂
-    else if (id == 4.0) col = vec3(0.20, 0.55, 0.90) + sin(u_time * 5.0 + v_uv.x * 40.0) * 0.05; // 水
+    const overlayBanner = document.getElementById('overlay-banner');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerDesc = document.getElementById('banner-desc');
+    const bannerBtn = document.getElementById('banner-btn');
 
-    // 天候シェーダエフェクト (雨・風)
-    if (u_weather > 0 && id == 0.0) {
-      float wind = (u_weather == 2) ? 0.35 : 0.08;
-      vec2 rainUV = v_uv * vec2(80.0, 20.0) + vec2(v_uv.y * wind * 20.0, -u_time * 18.0);
-      float drop = step(0.96, rand(floor(rainUV)));
-      col += vec3(0.4, 0.5, 0.7) * drop * (u_weather == 2 ? 0.6 : 0.3);
+    // 右クリックメニュー抑止
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // ========================================================================
+    // プロシージャル・テクスチャ生成 (外部画像一切不使用)
+    // ========================================================================
+    function createSkyTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#071124');
+      g.addColorStop(0.55, '#132a4a');
+      g.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+      // 星
+      for (let i = 0; i < 65; i++) {
+        ctx.fillStyle = `rgba(210, 235, 255, ${0.25 + Math.random() * 0.6})`;
+        ctx.fillRect((Math.random() * 512) | 0, (Math.random() * 280) | 0, 2, 2);
+      }
+      return SW.Texture2D.fromCanvas(c, { filter: SW.FilterMode.LINEAR });
     }
 
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
+    function createMountainTexture(color, amp, seed) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 256);
+      for (let x = 0; x <= 512; x += 8) {
+        const y = 130 - Math.sin((x + seed) * 0.015) * amp - Math.cos((x + seed) * 0.037) * (amp * 0.45);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(512, 256);
+      ctx.closePath();
+      ctx.fill();
+      return SW.Texture2D.fromCanvas(c, { filter: SW.FilterMode.LINEAR });
+    }
 
-function compileShader(type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  return s;
-}
+    function createDroneTexture() {
+      return SW.Texture2D.createPixelGrid([
+        '....CCCCCC....',
+        '..CCBBBBBBCC..',
+        '.CBBYYYYYYBBC.',
+        'CBBYYWWWWYYBBC',
+        'CBBBBBBBBBBBBC',
+        '.CCCCCCCCCCCC.',
+        '..OO......OO..',
+        '.OOOO....OOOO.',
+      ], {
+        '.': [0, 0, 0, 0],
+        'C': [45, 65, 90, 255],
+        'B': [56, 189, 248, 255],
+        'Y': [250, 204, 21, 255],
+        'W': [240, 253, 255, 255],
+        'O': [251, 146, 60, 255],
+      });
+    }
 
-const prog = gl.createProgram();
-gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
-gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
-gl.linkProgram(prog);
-gl.useProgram(prog);
+    function createCoreTexture() {
+      return SW.Texture2D.createPixelGrid([
+        '...GGGG...',
+        '..GWWWWG..',
+        '.GWCCCCWG.',
+        'GWCCCCCCWG',
+        'GWCCCCCCWG',
+        '.GWCCCCWG.',
+        '..GWWWWG..',
+        '...GGGG...',
+      ], {
+        '.': [0, 0, 0, 0],
+        'G': [16, 185, 129, 255],
+        'W': [209, 250, 229, 255],
+        'C': [52, 211, 153, 255],
+      });
+    }
 
-const buf = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-const posLoc = gl.getAttribLocation(prog, 'a_pos');
-gl.enableVertexAttribArray(posLoc);
-gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+    function createBeaconTexture() {
+      return SW.Texture2D.createPixelGrid([
+        '....WWWW....',
+        '...WCCCCW...',
+        '..WCCCCCCW..',
+        '...WCCCCW...',
+        '....CCCC....',
+        '....CCCC....',
+        '..MMMMMMMM..',
+        '.MMMMMMMMMM.',
+        'MMMMMMMMMMMM',
+      ], {
+        '.': [0, 0, 0, 0],
+        'W': [224, 242, 254, 255],
+        'C': [34, 211, 238, 255],
+        'M': [71, 85, 105, 255],
+      });
+    }
 
-const tex = gl.createTexture();
-gl.bindTexture(gl.TEXTURE_2D, tex);
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // ========================================================================
+    // セルラー・サンド/ウォーター/ロック物理シミュレーション管理クラス
+    // ========================================================================
+    class CellularTerrainSim {
+      constructor(terrain) {
+        this.terrain = terrain;
+        this.w = terrain.pixelWidth;
+        this.h = terrain.pixelHeight;
+        this.mat = new Uint8Array(this.w * this.h);
+        this.imgData = terrain.ctx.createImageData(this.w, this.h);
+        this.pixels = this.imgData.data;
+        this.rng = SW.createRNG(2026);
+        this.tickParity = 0;
+        this.waterCellCount = 0;
+      }
 
-const uTimeLoc = gl.getUniformLocation(prog, 'u_time');
-const uWeatherLoc = gl.getUniformLocation(prog, 'u_weather');
+      generateSector(sectorNum) {
+        const w = this.w;
+        const h = this.h;
+        this.rng = SW.createRNG(1000 + sectorNum * 777);
+        this.mat.fill(MAT_AIR);
 
-// 入力制御
-let mouseDown = 0, mx = 0, my = 0;
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('mousedown', e => { mouseDown = e.button === 2 ? 2 : 1; updateMouse(e); });
-window.addEventListener('mouseup', () => mouseDown = 0);
-canvas.addEventListener('mousemove', e => { if (mouseDown) updateMouse(e); });
-window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'w') weather = (weather + 1) % 3; });
+        // 1. ベース地形生成（左スタート台地、中央に渓谷と砂丘・岩盤、右に目標台地）
+        for (let x = 0; x < w; x++) {
+          let surfY;
+          if (x < 45) {
+            surfY = Math.floor(h * 0.56);
+          } else if (x > w - 45) {
+            surfY = Math.floor(h * 0.48);
+          } else {
+            const t = (x - 45) / (w - 90);
+            const ridge = Math.sin(t * Math.PI * (3 + sectorNum * 0.5)) * 28
+                        + Math.cos(t * Math.PI * 7) * 14;
+            surfY = Math.floor(h * 0.52 + ridge);
+          }
+          surfY = SW.clamp(surfY, 35, h - 25);
 
-function updateMouse(e) {
-  const rect = canvas.getBoundingClientRect();
-  mx = Math.floor(((e.clientX - rect.left) / rect.width) * W);
-  my = Math.floor(((e.clientY - rect.top) / rect.height) * H);
-}
+          for (let y = surfY; y < h; y++) {
+            const depth = y - surfY;
+            if (y > h - 6) {
+              this.mat[y * w + x] = MAT_ROCK; // 最下層岩盤
+            } else if (depth > 26 + Math.sin(x * 0.12) * 8) {
+              this.mat[y * w + x] = MAT_ROCK;
+            } else {
+              this.mat[y * w + x] = MAT_DIRT;
+            }
+          }
+        }
 
-function stepPhysics() {
-  // マウス操作による破壊・生成
-  if (mouseDown > 0) {
-    const r = mouseDown === 1 ? 8 : 4;
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (dx * dx + dy * dy <= r * r) {
-          const nx = mx + dx, ny = my + dy;
-          if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
-            if (mouseDown === 1 && grid[ny * W + nx] !== 1) grid[ny * W + nx] = 0;
-            if (mouseDown === 2 && grid[ny * W + nx] === 0 && Math.random() < 0.5) grid[ny * W + nx] = 3;
+        // 2. 不安定な「砂」ポケットと砂丘を配置（掘ると崩落する）
+        const sandPockets = 9 + sectorNum * 2;
+        for (let p = 0; p < sandPockets; p++) {
+          const cx = 55 + ((this.rng() * (w - 110)) | 0);
+          const cy = 50 + ((this.rng() * (h - 90)) | 0);
+          const rad = 10 + ((this.rng() * 14) | 0);
+          for (let dy = -rad; dy <= rad; dy++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (dx * dx + dy * dy <= rad * rad) {
+                const px = cx + dx;
+                const py = cy + dy;
+                if (px > 42 && px < w - 42 && py > 20 && py < h - 10) {
+                  if (this.mat[py * w + px] !== MAT_AIR || py > h * 0.42) {
+                    this.mat[py * w + px] = MAT_SAND;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 3. 地下「水」ポケットを配置（掘削で決壊して流れ出す）
+        const waterPockets = 4 + sectorNum;
+        for (let p = 0; p < waterPockets; p++) {
+          const cx = 70 + ((this.rng() * (w - 140)) | 0);
+          const cy = 85 + ((this.rng() * (h - 120)) | 0);
+          const rx = 14 + ((this.rng() * 12) | 0);
+          const ry = 7 + ((this.rng() * 6) | 0);
+          for (let dy = -ry; dy <= ry; dy++) {
+            for (let dx = -rx; dx <= rx; dx++) {
+              if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0) {
+                const px = cx + dx;
+                const py = cy + dy;
+                if (px > 45 && px < w - 45 && py > 30 && py < h - 12) {
+                  this.mat[py * w + px] = MAT_WATER;
+                }
+              }
+            }
+          }
+        }
+
+        // 4. 目標地点・スタート地点の上空は必ず空けておく
+        this.clearRectCells(5, 0, 38, Math.floor(h * 0.56) - 2);
+        this.clearRectCells(w - 38, 0, w - 5, Math.floor(h * 0.48) - 2);
+
+        this.syncToTerrain();
+      }
+
+      clearRectCells(x0, y0, x1, y1) {
+        const w = this.w;
+        for (let y = Math.max(0, y0); y < Math.min(this.h, y1); y++) {
+          for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) {
+            this.mat[y * w + x] = MAT_AIR;
           }
         }
       }
-    }
-  }
 
-  // 天候による水滴生成
-  if (weather > 0) {
-    const count = weather === 2 ? 8 : 2;
-    for (let i = 0; i < count; i++) {
-      const rx = Math.floor(Math.random() * W);
-      if (grid[rx] === 0) grid[rx] = 4;
-    }
-  }
+      carveWorldCircle(wx, wy, radius, canBreakRock = false) {
+        const cx = Math.floor((wx - this.terrain.x) / PIXEL_SCALE);
+        const cy = Math.floor((wy - this.terrain.y) / PIXEL_SCALE);
+        const r = Math.ceil(radius / PIXEL_SCALE);
+        const rSq = r * r;
+        const w = this.w;
+        const h = this.h;
+        let count = 0;
+        let hitRock = false;
 
-  // セルオートマトン物理更新
-  for (let y = H - 2; y >= 0; y--) {
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    for (let i = 0; i < W; i++) {
-      const x = dir === 1 ? i : (W - 1 - i);
-      const idx = y * W + x;
-      const type = grid[idx];
-      if (type === 3 || type === 4) { // 砂 or 水
-        const below = (y + 1) * W + x;
-        if (grid[below] === 0 || (type === 3 && grid[below] === 4)) {
-          const tmp = grid[below]; grid[below] = type; grid[idx] = tmp;
+        for (let dy = -r; dy <= r; dy++) {
+          const py = cy + dy;
+          if (py < 1 || py >= h - 2) continue;
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx * dx + dy * dy > rSq) continue;
+            const px = cx + dx;
+            if (px < 1 || px >= w - 1) continue;
+            const idx = py * w + px;
+            const m = this.mat[idx];
+            if (m === MAT_AIR) continue;
+            if (m === MAT_ROCK && !canBreakRock) {
+              hitRock = true;
+              continue;
+            }
+            this.mat[idx] = MAT_AIR;
+            count++;
+          }
+        }
+        return { count, hitRock };
+      }
+
+      placeWorldCircle(wx, wy, radius, material = MAT_BLOCK) {
+        const cx = Math.floor((wx - this.terrain.x) / PIXEL_SCALE);
+        const cy = Math.floor((wy - this.terrain.y) / PIXEL_SCALE);
+        const r = Math.ceil(radius / PIXEL_SCALE);
+        const rSq = r * r;
+        const w = this.w;
+        const h = this.h;
+        let placed = 0;
+
+        for (let dy = -r; dy <= r; dy++) {
+          const py = cy + dy;
+          if (py < 1 || py >= h - 2) continue;
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx * dx + dy * dy > rSq) continue;
+            const px = cx + dx;
+            if (px < 1 || px >= w - 1) continue;
+            const idx = py * w + px;
+            if (this.mat[idx] === MAT_AIR || this.mat[idx] === MAT_WATER) {
+              this.mat[idx] = material;
+              placed++;
+            }
+          }
+        }
+        return placed;
+      }
+
+      spawnRainCell(wx, wy) {
+        const px = SW.clamp(Math.floor(wx / PIXEL_SCALE), 1, this.w - 2);
+        const py = SW.clamp(Math.floor(wy / PIXEL_SCALE), 1, this.h - 2);
+        const idx = py * this.w + px;
+        if (this.mat[idx] === MAT_AIR) {
+          this.mat[idx] = MAT_WATER;
+        }
+      }
+
+      step(windX) {
+        const w = this.w;
+        const h = this.h;
+        const mat = this.mat;
+        this.tickParity ^= 1;
+        const windDir = windX > 80 ? 1 : (windX < -80 ? -1 : 0);
+
+        // 下から上へ走査して砂と水を落下・流動させる
+        for (let y = h - 2; y >= 1; y--) {
+          const leftToRight = ((y + this.tickParity) & 1) === 0;
+          const row = y * w;
+          const belowRow = (y + 1) * w;
+
+          for (let i = 1; i < w - 1; i++) {
+            const x = leftToRight ? i : (w - 1 - i);
+            const idx = row + x;
+            const m = mat[idx];
+
+            if (m === MAT_SAND) {
+              const below = mat[belowRow + x];
+              if (below === MAT_AIR || below === MAT_WATER) {
+                mat[belowRow + x] = MAT_SAND;
+                mat[idx] = below; // 水中なら入れ替わって沈む
+              } else {
+                const d1 = windDir !== 0 ? windDir : (this.tickParity ? 1 : -1);
+                const d2 = -d1;
+                const b1 = mat[belowRow + x + d1];
+                const b2 = mat[belowRow + x + d2];
+                if (b1 === MAT_AIR || b1 === MAT_WATER) {
+                  mat[belowRow + x + d1] = MAT_SAND;
+                  mat[idx] = b1;
+                } else if (b2 === MAT_AIR || b2 === MAT_WATER) {
+                  mat[belowRow + x + d2] = MAT_SAND;
+                  mat[idx] = b2;
+                }
+              }
+            } else if (m === MAT_WATER) {
+              if (mat[belowRow + x] === MAT_AIR) {
+                mat[belowRow + x] = MAT_WATER;
+                mat[idx] = MAT_AIR;
+              } else {
+                const d1 = windDir !== 0 ? windDir : (((x + y + this.tickParity) & 1) ? 1 : -1);
+                const d2 = -d1;
+                if (mat[belowRow + x + d1] === MAT_AIR) {
+                  mat[belowRow + x + d1] = MAT_WATER;
+                  mat[idx] = MAT_AIR;
+                } else if (mat[belowRow + x + d2] === MAT_AIR) {
+                  mat[belowRow + x + d2] = MAT_WATER;
+                  mat[idx] = MAT_AIR;
+                } else if (mat[row + x + d1] === MAT_AIR) {
+                  mat[row + x + d1] = MAT_WATER;
+                  mat[idx] = MAT_AIR;
+                } else if (mat[row + x + d2] === MAT_AIR) {
+                  mat[row + x + d2] = MAT_WATER;
+                  mat[idx] = MAT_AIR;
+                }
+              }
+            }
+          }
+        }
+
+        this.syncToTerrain();
+      }
+
+      syncToTerrain() {
+        const w = this.w;
+        const h = this.h;
+        const mat = this.mat;
+        const mask = this.terrain.mask;
+        const px = this.pixels;
+        let wCount = 0;
+
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            const idx = row + x;
+            const m = mat[idx];
+            const p = idx * 4;
+
+            if (m === MAT_AIR) {
+              mask[idx] = 0;
+              px[p + 3] = 0;
+            } else if (m === MAT_WATER) {
+              mask[idx] = 0; // 水セルは固体衝突しない
+              wCount++;
+              const shimmer = ((x + y) & 3) === 0 ? 25 : 0;
+              px[p] = 42 + shimmer;
+              px[p + 1] = 155 + shimmer;
+              px[p + 2] = 245;
+              px[p + 3] = 195;
+            } else {
+              mask[idx] = 1;
+              const noise = ((x * 73856093 ^ y * 19349663) & 15) - 7;
+              if (m === MAT_ROCK) {
+                px[p] = SW.clamp(74 + noise, 0, 255);
+                px[p + 1] = SW.clamp(82 + noise, 0, 255);
+                px[p + 2] = SW.clamp(98 + noise, 0, 255);
+                px[p + 3] = 255;
+              } else if (m === MAT_DIRT) {
+                const isTop = y > 0 && mat[(y - 1) * w + x] === MAT_AIR;
+                if (isTop) {
+                  px[p] = 74; px[p + 1] = 175; px[p + 2] = 88; px[p + 3] = 255;
+                } else {
+                  px[p] = SW.clamp(112 + noise, 0, 255);
+                  px[p + 1] = SW.clamp(78 + noise, 0, 255);
+                  px[p + 2] = SW.clamp(52 + noise, 0, 255);
+                  px[p + 3] = 255;
+                }
+              } else if (m === MAT_SAND) {
+                px[p] = SW.clamp(218 + noise, 0, 255);
+                px[p + 1] = SW.clamp(182 + noise, 0, 255);
+                px[p + 2] = SW.clamp(108 + noise, 0, 255);
+                px[p + 3] = 255;
+              } else if (m === MAT_BLOCK) {
+                const gridEdge = (x % 4 === 0 || y % 4 === 0) ? -25 : 10;
+                px[p] = SW.clamp(56 + gridEdge, 0, 255);
+                px[p + 1] = SW.clamp(165 + gridEdge, 0, 255);
+                px[p + 2] = SW.clamp(210 + gridEdge, 0, 255);
+                px[p + 3] = 255;
+              }
+            }
+          }
+        }
+
+        this.waterCellCount = wCount;
+        this.terrain.ctx.putImageData(this.imgData, 0, 0);
+        this.terrain._dirty = true;
+      }
+    }
+
+    // ========================================================================
+    // カスタムベクター描画エンティティ（レーザー・落雷予兆・ゴールリング）
+    // ========================================================================
+    class OverlayGraphicsEntity extends SW.Entity2D {
+      constructor(state) {
+        super(null, 1, 1);
+        this.state = state;
+        this.zIndex = 50;
+        this.receiveLight = false;
+      }
+      render(renderer) {
+        const s = this.state;
+        const g = renderer.graphics;
+
+        // 目標ビーコンのパルスリング
+        if (s.beacon) {
+          const pulse = 28 + Math.sin(s.elapsed * 4.5) * 6;
+          g.strokeCircle(s.beacon.x, s.beacon.y, pulse, 24, 2.5, SW.packColor(0.2, 0.95, 0.85, 0.75));
+          g.strokeCircle(s.beacon.x, s.beacon.y, pulse + 10, 24, 1.5, SW.packColor(0.2, 0.95, 0.85, 0.35));
+        }
+
+        // 落雷予兆インジケーター
+        if (s.lightningWarningTimer > 0) {
+          const lx = s.lightningTargetX;
+          const alpha = 0.4 + 0.5 * Math.abs(Math.sin(s.elapsed * 18));
+          g.drawLine(lx, 0, lx, WORLD_H, 2.5, SW.packColor(1.0, 0.35, 0.3, alpha));
+          g.strokeCircle(lx, s.lightningTargetY, 26, 20, 3, SW.packColor(1.0, 0.85, 0.2, alpha));
+        }
+
+        // 掘削レーザー / 設置ビーム
+        if (s.beamActive && s.drone && s.drone.active) {
+          const col = s.beamMode === 'build'
+            ? SW.packColor(0.3, 0.9, 1.0, 0.85)
+            : SW.packColor(1.0, 0.65, 0.2, 0.9);
+          g.drawLine(s.drone.x, s.drone.y, s.beamX, s.beamY, 3.5, col);
+          g.strokeCircle(s.beamX, s.beamY, s.beamMode === 'build' ? 14 : 18, 16, 2, col);
+        }
+      }
+    }
+
+    // ========================================================================
+    // ゲーム初期化とメインシーン
+    // ========================================================================
+    const game = new SW.Game(canvas, {
+      autoResize: true,
+      antialias: true,
+      alpha: false,
+    });
+    game.resize(window.innerWidth, window.innerHeight);
+
+    // WebGLポストプロセス（Bloom + Shockwave）
+    game.postProcessor.enabled = true;
+    game.postProcessor.bloomEnabled = true;
+    game.postProcessor.bloomThreshold = 0.68;
+    game.postProcessor.bloomIntensity = 0.65;
+
+    const state = {
+      sector: 1,
+      score: 0,
+      hp: 100,
+      energy: 100,
+      coresCollected: 0,
+      totalCores: 5,
+      elapsed: 0,
+      weatherIdx: 0,
+      weatherTimer: WEATHER_PHASES[0].duration,
+      lightningCooldown: 4.5,
+      lightningWarningTimer: 0,
+      lightningTargetX: 0,
+      lightningTargetY: 0,
+      bombCooldown: 0,
+      gameOver: false,
+      sectorClear: false,
+      beamActive: false,
+      beamMode: 'dig',
+      beamX: 0,
+      beamY: 0,
+      drone: null,
+      beacon: null,
+      cores: [],
+      bombs: [],
+    };
+
+    let scene = null;
+    let terrain = null;
+    let cellSim = null;
+    let water = null;
+    let weather = null;
+    let droneLight = null;
+    let flashLight = null;
+    let beaconLight = null;
+    let droneTrail = null;
+    let debrisParticles = null;
+    let sparkParticles = null;
+
+    function buildSector(sectorNum, resetScore = false) {
+      if (resetScore) {
+        state.score = 0;
+        state.sector = 1;
+      } else {
+        state.sector = sectorNum;
+      }
+      state.hp = 100;
+      state.energy = 100;
+      state.coresCollected = 0;
+      state.weatherIdx = 0;
+      state.weatherTimer = WEATHER_PHASES[0].duration;
+      state.lightningCooldown = 4.0;
+      state.lightningWarningTimer = 0;
+      state.bombCooldown = 0;
+      state.gameOver = false;
+      state.sectorClear = false;
+      state.cores = [];
+      state.bombs = [];
+      overlayBanner.classList.remove('active');
+
+      const newScene = new SW.Scene2D({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        physics: { gravityX: 0, gravityY: 420, minX: 0, minY: 0, maxX: WORLD_W, maxY: WORLD_H },
+      });
+
+      // 1. パララックス背景
+      const parallax = new SW.ParallaxBackground2D();
+      parallax.addLayer(createSkyTexture(), { scrollFactorX: 0.05, scrollFactorY: 0.05, scaleX: 2, scaleY: 2 });
+      parallax.addLayer(createMountainTexture('#0f213d', 65, 10), { scrollFactorX: 0.22, scrollFactorY: 0.15, offsetY: 430 });
+      parallax.addLayer(createMountainTexture('#162e4d', 45, 180), { scrollFactorX: 0.42, scrollFactorY: 0.25, offsetY: 500 });
+      newScene.add(parallax);
+
+      // 2. ピクセル破壊地形 + セルシミュレーション
+      terrain = new SW.DestructibleTerrain2D(0, 0, WORLD_W, WORLD_H, PIXEL_SCALE);
+      cellSim = new CellularTerrainSim(terrain);
+      cellSim.generateSector(state.sector);
+      newScene.add(terrain);
+
+      // 3. ドローン（プレイヤー）
+      const drone = new SW.Entity2D(createDroneTexture(), 34, 22);
+      drone.x = 100;
+      drone.y = 320;
+      drone.zIndex = 20;
+      drone.gravityScale = 0.22; // 軽重力ホバリング
+      drone.buoyancyScale = 1.6;
+      drone.setCollider(SW.Collider2D.circle(13, { restitution: 0.2, friction: 0.3 }));
+      newScene.add(drone);
+      state.drone = drone;
+
+      // ドローン軌跡トレイル
+      droneTrail = new SW.Trail2D(28, 10, 0.28);
+      droneTrail.startColor = [0.25, 0.88, 1.0, 0.7];
+      droneTrail.endColor = [0.1, 0.3, 0.9, 0.0];
+      newScene.add(droneTrail);
+
+      // 4. 目標地点（脱出ビーコン）
+      const beacon = new SW.Entity2D(createBeaconTexture(), 44, 36);
+      beacon.x = WORLD_W - 90;
+      beacon.y = Math.floor(GRID_H * 0.48) * PIXEL_SCALE - 18;
+      beacon.zIndex = 15;
+      beacon.setCollider(SW.Collider2D.circle(22, { isStatic: true, isTrigger: true }));
+      newScene.add(beacon);
+      state.beacon = beacon;
+
+      // 5. エネルギーコア（5個配置）
+      const coreTex = createCoreTexture();
+      const rng = SW.createRNG(900 + state.sector * 313);
+      for (let i = 0; i < state.totalCores; i++) {
+        const core = new SW.Entity2D(coreTex, 22, 22);
+        core.x = 280 + i * 240 + (rng() - 0.5) * 90;
+        core.y = 220 + rng() * 340;
+        core.zIndex = 14;
+        core.gravityScale = 0;
+        core.setCollider(SW.Collider2D.circle(14, { isStatic: true, isTrigger: true }));
+        // コア周辺の地形を少し空洞化
+        cellSim.carveWorldCircle(core.x, core.y, 26, true);
+        newScene.add(core);
+        state.cores.push(core);
+      }
+      cellSim.syncToTerrain();
+
+      // 6. 物理水位（Water2D）
+      water = new SW.Water2D(0, WORLD_H - 46, WORLD_W, 46, {
+        segments: 120,
+        stiffness: 150,
+        damping: 2.8,
+        buoyancy: 2.2,
+        waterDrag: 3.5,
+        topColor: [0.12, 0.62, 0.92, 0.65],
+        bottomColor: [0.02, 0.14, 0.34, 0.88],
+        causticIntensity: 0.45,
+      });
+      newScene.add(water);
+
+      // 7. 天候システム（Weather2D）
+      weather = new SW.Weather2D(550);
+      weather.groundY = water.y;
+      newScene.add(weather);
+
+      // 8. パーティクル（破片・火花）
+      debrisParticles = new SW.Particles2D(1024);
+      debrisParticles.blendMode = SW.BlendMode.NORMAL;
+      debrisParticles.gravityY = 480;
+      debrisParticles.minLife = 0.25;
+      debrisParticles.maxLife = 0.6;
+      debrisParticles.startSize = 7;
+      debrisParticles.endSize = 2;
+      debrisParticles.startColor = [0.85, 0.65, 0.35, 0.95];
+      debrisParticles.endColor = [0.4, 0.3, 0.2, 0.0];
+      newScene.add(debrisParticles);
+
+      sparkParticles = new SW.Particles2D(512);
+      sparkParticles.blendMode = SW.BlendMode.ADDITIVE;
+      sparkParticles.gravityY = 120;
+      sparkParticles.minLife = 0.18;
+      sparkParticles.maxLife = 0.45;
+      sparkParticles.startSize = 10;
+      sparkParticles.endSize = 1;
+      sparkParticles.startColor = [0.4, 0.92, 1.0, 1.0];
+      sparkParticles.endColor = [0.1, 0.4, 1.0, 0.0];
+      newScene.add(sparkParticles);
+
+      // 9. 動的ライティング（PointLight2D）
+      droneLight = new SW.PointLight2D(drone.x, drone.y, 300, 0.75, 0.92, 1.0, 1.15);
+      beaconLight = new SW.PointLight2D(beacon.x, beacon.y, 260, 0.2, 1.0, 0.85, 1.3);
+      flashLight = new SW.PointLight2D(0, 0, 900, 0.85, 0.95, 1.0, 0.0);
+      newScene.add(droneLight);
+      newScene.add(beaconLight);
+      newScene.add(flashLight);
+
+      // 10. オーバーレイ描画エンティティ
+      newScene.add(new OverlayGraphicsEntity(state));
+
+      // カメラ設定
+      newScene.camera.setBounds(0, 0, WORLD_W, WORLD_H);
+      newScene.camera.x = drone.x + 150;
+      newScene.camera.y = drone.y;
+      newScene.camera.follow(drone, { lerpSpeed: 6.5, deadzoneWidth: 70, deadzoneHeight: 50 });
+
+      // 地形掘削と衝突の毎フレーム更新フック
+      newScene.on('update', (dt) => updateGameplay(dt));
+
+      game.renderer.setAmbientLight(0.85, 0.9, 1.0, 1.0);
+      game.replaceScene(newScene);
+      scene = newScene;
+    }
+
+    // ========================================================================
+    // ドローンのピクセル地形衝突判定（全周囲8点）
+    // ========================================================================
+    function resolveDroneTerrainCollision(drone, dt) {
+      const r = 12;
+      const pts = 8;
+      let hitSpeed = 0;
+      for (let i = 0; i < pts; i++) {
+        const a = (i / pts) * SW.TWO_PI;
+        const nx = Math.cos(a);
+        const ny = Math.sin(a);
+        const wx = drone.x + nx * r;
+        const wy = drone.y + ny * r;
+        if (terrain.isSolidPixel(wx, wy)) {
+          const vn = drone.vx * nx + drone.vy * ny;
+          if (vn > 0) {
+            hitSpeed = Math.max(hitSpeed, vn);
+            drone.vx -= vn * nx * 1.25;
+            drone.vy -= vn * ny * 1.25;
+          }
+          drone.x -= nx * 2.2;
+          drone.y -= ny * 2.2;
+        }
+      }
+      if (hitSpeed > 260) {
+        const dmg = (hitSpeed - 260) * 0.04;
+        damageDrone(dmg);
+      }
+      drone.x = SW.clamp(drone.x, 18, WORLD_W - 18);
+      drone.y = SW.clamp(drone.y, 18, WORLD_H - 18);
+    }
+
+    function damageDrone(amount) {
+      if (state.gameOver || state.sectorClear) return;
+      state.hp = Math.max(0, state.hp - amount);
+      if (state.hp <= 0) {
+        state.gameOver = true;
+        game.audio.playSynth('explosion', state.drone.x, state.drone.y, 0.5);
+        scene.camera.shake2D(16, 0.45);
+        sparkParticles.burst(40, state.drone.x, state.drone.y);
+        showBanner('DRONE DESTROYED', `セクター ${state.sector} で機体が大破しました。\n最終スコア: ${Math.floor(state.score)}`, 'リトライ', () => {
+          buildSector(1, true);
+        });
+      }
+    }
+
+    function showBanner(title, desc, btnLabel, onClick) {
+      bannerTitle.textContent = title;
+      bannerDesc.textContent = desc;
+      bannerBtn.textContent = btnLabel;
+      bannerBtn.onclick = onClick;
+      overlayBanner.classList.add('active');
+    }
+
+    // ========================================================================
+    // メインゲームロジック更新
+    // ========================================================================
+    function updateGameplay(dt) {
+      state.elapsed += dt;
+      const inp = game.input;
+
+      // リスタート / ミュートショートカット
+      if (inp.isKeyJustPressed('KeyR')) {
+        buildSector(1, true);
+        return;
+      }
+      if (inp.isKeyJustPressed('KeyM')) {
+        game.audio.muted = !game.audio.muted;
+        game.audio.setMasterVolume(game.audio.muted ? 0 : 0.65);
+      }
+
+      if (state.gameOver || state.sectorClear) return;
+
+      const drone = state.drone;
+      const phase = WEATHER_PHASES[state.weatherIdx];
+
+      // 1. 天候サイクル更新
+      state.weatherTimer -= dt;
+      if (state.weatherTimer <= 0) {
+        state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PHASES.length;
+        const nextPhase = WEATHER_PHASES[state.weatherIdx];
+        state.weatherTimer = nextPhase.duration;
+        weather.setWeather(nextPhase.type, nextPhase.intensity, nextPhase.wind);
+      }
+
+      // 豪雨・雷雨時の環境光 & 水位上昇
+      const targetAmb = phase.id === 'storm' ? 0.42 : (phase.id === 'rain' ? 0.58 : (phase.id === 'gale' ? 0.72 : 0.88));
+      const curAmb = game.renderer.ambientLight[0];
+      const nextAmb = SW.lerp(curAmb, targetAmb, dt * 1.5);
+      game.renderer.setAmbientLight(nextAmb, nextAmb * 1.04, Math.min(1, nextAmb * 1.12), 1.0);
+
+      // 水位変動（豪雨で上昇、セル水が溜まるとさらに上昇）
+      const extraWaterRise = cellSim.waterCellCount > 600 ? 1.5 : 0;
+      const newWaterY = SW.clamp(water.y - (phase.floodRate + extraWaterRise) * dt, WORLD_H * 0.34, WORLD_H - 36);
+      water.y = newWaterY;
+      water.height = WORLD_H - newWaterY;
+      water.bounds.minY = newWaterY;
+      weather.groundY = newWaterY;
+
+      // 雨粒から実際の水セルを生成
+      if (phase.rainRate > 0) {
+        const drops = Math.floor(phase.rainRate * dt + Math.random());
+        for (let i = 0; i < drops; i++) {
+          const rx = Math.random() * WORLD_W;
+          cellSim.spawnRainCell(rx, 8);
+        }
+      }
+
+      // 落雷イベント（雷雨フェーズ）
+      if (phase.id === 'storm') {
+        if (state.lightningWarningTimer > 0) {
+          state.lightningWarningTimer -= dt;
+          if (state.lightningWarningTimer <= 0) {
+            // 落雷発生！
+            weather.triggerLightning(scene.camera, 0.9);
+            scene.camera.shake2D(18, 0.4);
+            game.audio.playSynth('explosion', state.lightningTargetX, state.lightningTargetY, 0.55);
+
+            // WebGLシェーダ・ショックウェーブ
+            const scr = SW.Projector2D.toScreen(new SW.Vector2(state.lightningTargetX, state.lightningTargetY), scene.camera);
+            game.postProcessor.triggerShockwave(
+              SW.clamp(scr.x / game.renderer.width, 0.05, 0.95),
+              SW.clamp(scr.y / game.renderer.height, 0.05, 0.95),
+              0.55, 0.045
+            );
+
+            // 落雷フラッシュライト
+            flashLight.setPosition(state.lightningTargetX, state.lightningTargetY);
+            flashLight.intensity = 2.6;
+
+            // 地形破壊 & プレイヤーダメージ判定
+            cellSim.carveWorldCircle(state.lightningTargetX, state.lightningTargetY, 34, true);
+            sparkParticles.burst(30, state.lightningTargetX, state.lightningTargetY);
+
+            const distToDrone = Math.hypot(drone.x - state.lightningTargetX, drone.y - state.lightningTargetY);
+            if (distToDrone < 75) {
+              damageDrone(28);
+            }
+          }
         } else {
-          const d = Math.random() < 0.5 ? -1 : 1;
-          const bx = x + d;
-          if (bx >= 0 && bx < W && grid[(y + 1) * W + bx] === 0) {
-            grid[(y + 1) * W + bx] = type; grid[idx] = 0;
-          } else if (type === 4 && bx >= 0 && bx < W && grid[y * W + bx] === 0) {
-            grid[y * W + bx] = 4; grid[idx] = 0;
+          state.lightningCooldown -= dt;
+          if (state.lightningCooldown <= 0) {
+            state.lightningCooldown = 3.8 + Math.random() * 2.5;
+            state.lightningTargetX = SW.clamp(drone.x + (Math.random() - 0.5) * 420, 80, WORLD_W - 80);
+            // 地表Yを探索
+            let gy = WORLD_H * 0.5;
+            for (let y = 40; y < WORLD_H - 10; y += 4) {
+              if (terrain.isSolidPixel(state.lightningTargetX, y)) { gy = y; break; }
+            }
+            state.lightningTargetY = gy;
+            state.lightningWarningTimer = 1.25;
+          }
+        }
+      } else {
+        state.lightningWarningTimer = 0;
+      }
+
+      if (flashLight.intensity > 0) {
+        flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5.0);
+      }
+
+      // 2. ドローン移動操作（WASD / 矢印キー）
+      let ix = 0, iy = 0;
+      if (inp.isKeyDown('KeyA') || inp.isKeyDown('ArrowLeft')) ix -= 1;
+      if (inp.isKeyDown('KeyD') || inp.isKeyDown('ArrowRight')) ix += 1;
+      if (inp.isKeyDown('KeyW') || inp.isKeyDown('ArrowUp')) iy -= 1;
+      if (inp.isKeyDown('KeyS') || inp.isKeyDown('ArrowDown')) iy += 1;
+
+      const thrust = 860;
+      drone.vx += ix * thrust * dt;
+      drone.vy += iy * thrust * dt;
+
+      // 強風の影響を受ける（地形に囲まれていれば軽減）
+      const sheltered = terrain.isSolidPixel(drone.x - 24, drone.y) || terrain.isSolidPixel(drone.x + 24, drone.y);
+      const windForce = sheltered ? phase.wind * 0.2 : phase.wind * 0.65;
+      drone.vx += windForce * dt;
+
+      // 空気抵抗・傾き
+      drone.vx *= Math.pow(0.18, dt);
+      drone.vy *= Math.pow(0.24, dt);
+      drone.rotation = SW.lerp(drone.rotation, SW.clamp(drone.vx * 0.0014, -0.35, 0.35), dt * 10);
+
+      // 水没ダメージ & 水しぶき
+      if (drone.y > water.y + 8) {
+        damageDrone(10 * dt);
+        if (Math.random() < 0.15) water.splash(drone.x, -45, 16);
+      }
+
+      resolveDroneTerrainCollision(drone, dt);
+      droneTrail.addPoint(drone.x, drone.y);
+      droneLight.setPosition(drone.x, drone.y);
+      game.audio.setListener(drone.x, drone.y, drone.vx, drone.vy);
+
+      // 3. マウスクリック地形干渉（左クリック: 掘削 / 右クリック or E: 補強ブロック設置）
+      const mx = inp.mouseWorld.x;
+      const my = inp.mouseWorld.y;
+      const distMouse = Math.hypot(mx - drone.x, my - drone.y);
+      const maxRange = 280;
+      let targetX = mx;
+      let targetY = my;
+      if (distMouse > maxRange && distMouse > 1) {
+        targetX = drone.x + ((mx - drone.x) / distMouse) * maxRange;
+        targetY = drone.y + ((my - drone.y) / distMouse) * maxRange;
+      }
+
+      state.beamActive = false;
+      if (inp.isMouseDown(0)) {
+        state.beamActive = true;
+        state.beamMode = 'dig';
+        state.beamX = targetX;
+        state.beamY = targetY;
+        const res = cellSim.carveWorldCircle(targetX, targetY, 18, false);
+        if (res.count > 0) {
+          state.score += res.count * 0.25;
+          debrisParticles.burst(Math.min(6, res.count), targetX, targetY);
+          if (Math.random() < 0.25) game.audio.playSynth('laser', targetX, targetY, 0.12);
+        } else if (res.hitRock && Math.random() < 0.2) {
+          sparkParticles.burst(3, targetX, targetY);
+        }
+      } else if ((inp.isMouseDown(2) || inp.isKeyDown('KeyE')) && state.energy >= 2) {
+        state.beamActive = true;
+        state.beamMode = 'build';
+        state.beamX = targetX;
+        state.beamY = targetY;
+        if (Math.hypot(targetX - drone.x, targetY - drone.y) > 22) {
+          const placed = cellSim.placeWorldCircle(targetX, targetY, 14, MAT_BLOCK);
+          if (placed > 0) {
+            state.energy = Math.max(0, state.energy - placed * 0.18);
           }
         }
       }
+
+      // エネルギー自然回復
+      state.energy = Math.min(100, state.energy + 12 * dt);
+      if (state.bombCooldown > 0) state.bombCooldown -= dt;
+
+      // 4. Spaceキーで衝撃ボム投下（岩も破壊可能）
+      if (inp.isKeyJustPressed('Space') && state.energy >= 25 && state.bombCooldown <= 0) {
+        state.energy -= 25;
+        state.bombCooldown = 0.45;
+        const bomb = new SW.Entity2D(SW.Texture2D.createRadialGradient(20, [255, 220, 90, 255], [255, 80, 10, 0]), 16, 16);
+        bomb.x = drone.x;
+        bomb.y = drone.y + 10;
+        bomb.vx = drone.vx * 0.6 + (mx - drone.x) * 1.1;
+        bomb.vy = drone.vy * 0.4 + (my - drone.y) * 1.1 - 60;
+        bomb.zIndex = 18;
+        bomb.setCollider(SW.Collider2D.circle(7, { restitution: 0.4 }));
+        bomb._fuse = 0.85;
+        scene.add(bomb);
+        state.bombs.push(bomb);
+        game.audio.playSynth('jump', drone.x, drone.y, 0.22);
+      }
+
+      // ボム更新 & 爆発
+      for (let i = state.bombs.length - 1; i >= 0; i--) {
+        const b = state.bombs[i];
+        b._fuse -= dt;
+        if (b._fuse <= 0 || terrain.isSolidPixel(b.x, b.y)) {
+          cellSim.carveWorldCircle(b.x, b.y, 44, true);
+          water.splash(b.x, -180, 36);
+          sparkParticles.burst(28, b.x, b.y);
+          debrisParticles.burst(20, b.x, b.y);
+          scene.camera.shake2D(10, 0.25);
+          game.audio.playSynth('explosion', b.x, b.y, 0.42);
+          state.score += 30;
+          scene.remove(b);
+          state.bombs.splice(i, 1);
+        }
+      }
+
+      // 5. セルラー物理ステップ（砂の崩落・水の流動）
+      cellSim.step(phase.wind);
+
+      // 6. コア回収判定
+      for (let i = state.cores.length - 1; i >= 0; i--) {
+        const c = state.cores[i];
+        c.rotation += dt * 2.2;
+        if (Math.hypot(drone.x - c.x, drone.y - c.y) < 30) {
+          state.coresCollected++;
+          state.score += 200;
+          state.hp = Math.min(100, state.hp + 20);
+          state.energy = 100;
+          sparkParticles.burst(22, c.x, c.y);
+          game.audio.playSynth('coin', c.x, c.y, 0.4);
+          scene.remove(c);
+          state.cores.splice(i, 1);
+        }
+      }
+
+      // 7. 目標地点（脱出ビーコン）到達判定
+      if (Math.hypot(drone.x - state.beacon.x, drone.y - state.beacon.y) < 38) {
+        state.sectorClear = true;
+        const bonus = Math.floor(state.hp * 5 + state.coresCollected * 100);
+        state.score += 500 + bonus;
+        game.audio.playSynth('coin', state.beacon.x, state.beacon.y, 0.5);
+        showBanner(
+          `SECTOR ${state.sector} CLEAR!`,
+          `目標ビーコンに到達しました！\nクリアボーナス: +${500 + bonus} pts\n現在スコア: ${Math.floor(state.score)}`,
+          `セクター ${state.sector + 1} へ`,
+          () => buildSector(state.sector + 1, false)
+        );
+      }
+
+      // 8. 左上HUD更新
+      hudSector.textContent = `SECTOR ${state.sector}`;
+      hudWeather.textContent = phase.label;
+      hudWeather.className = 'weather-badge' + (phase.badge ? ' ' + phase.badge : '');
+      const windKnots = Math.round(Math.abs(phase.wind) * 0.1);
+      const waterPct = Math.round(((WORLD_H - water.y) / (WORLD_H * 0.66)) * 100);
+      hudEnv.textContent = `${phase.wind >= 0 ? '→' : '←'}${windKnots} m/s / 水位 ${waterPct}%`;
+      hudScore.textContent = Math.floor(state.score).toLocaleString();
+      hudCores.textContent = `${state.coresCollected} / ${state.totalCores}`;
+
+      const hpInt = Math.ceil(state.hp);
+      hudHpText.textContent = `${hpInt}%`;
+      hudHpBar.style.width = `${hpInt}%`;
+      hudHpBar.style.background = hpInt > 35
+        ? 'linear-gradient(90deg, #22c55e, #4ade80)'
+        : 'linear-gradient(90deg, #ef4444, #f87171)';
+
+      const enInt = Math.floor(state.energy);
+      hudEnText.textContent = `${enInt}%`;
+      hudEnBar.style.width = `${enInt}%`;
     }
-  }
-}
 
-function loop() {
-  time += 0.016;
-  stepPhysics();
-
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  gl.viewport(0, 0, canvas.width, canvas.height);
-
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, W, H, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, grid);
-  gl.uniform1f(uTimeLoc, time);
-  gl.uniform1i(uWeatherLoc, weather);
-  gl.drawArrays(gl.TRIANGLES, 0, 6);
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
+    // 起動
+    buildSector(1, true);
+    game.start();
+  </script>
 </body>
 </html>
