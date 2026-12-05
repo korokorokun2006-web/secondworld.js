@@ -1,0 +1,29 @@
+{
+  "name": "secondworld.js",
+  "version": "1.0.0",
+  "description": "Pure, zero-dependency, single-file native WebGL & Web Audio 2D game engine with Zero-GC architecture.",
+  "type": "module",
+  "main": "./secondworld.js",
+  "module": "./secondworld.js",
+  "exports": {
+    ".": "./secondworld.js"
+  },
+  "files": [
+    "secondworld.js",
+    "README.md",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "2d",
+    "game-engine",
+    "webgl",
+    "javascript",
+    "zero-dependency",
+    "zero-gc",
+    "physics-engine",
+    "web-audio"
+  ],
+  "author": "Secondworld.js Contributors",
+  "license": "MIT"
+}
