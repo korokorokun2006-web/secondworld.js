@@ -10,6 +10,7 @@
   },
   "files": [
     "secondworld.js",
+    "index.html",
     "README.md",
     "README.ja.md",
     "LICENSE"
