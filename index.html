@@ -853,6 +853,7 @@
       constructor(audio2D) {
         this.audio = audio2D;
         this.currentGain = null;
+        this.outputNode = null;
         this.timerId = null;
         this.step = 0;
         this.bpm = 120;
@@ -862,11 +863,38 @@
         this.pendingSeed = 1;
       }
 
+      _ensureOutputNode(ctx) {
+        if (this.outputNode) return this.outputNode;
+        // スマホスピーカーでの音割れ・濁りを防ぐコンプレッサー＆ハイパス処理
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 65;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.15;
+
+        hp.connect(comp);
+        comp.connect(this.audio.masterGain);
+        this.outputNode = hp;
+        return this.outputNode;
+      }
+
       unlockAndPlay() {
         const ctx = this.audio._ensureContext();
         if (!ctx) return;
-        if (this.pendingBiome && !this.timerId) {
-          this.playForBiome(this.pendingBiome, this.pendingSeed);
+        const startIfReady = () => {
+          if (this.pendingBiome && !this.timerId) {
+            this.playForBiome(this.pendingBiome, this.pendingSeed);
+          }
+        };
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(startIfReady).catch(() => {});
+        } else {
+          startIfReady();
         }
       }
 
@@ -946,8 +974,8 @@
         const newGain = ctx.createGain();
         const now = ctx.currentTime;
         newGain.gain.setValueAtTime(0.0001, now);
-        newGain.gain.linearRampToValueAtTime(0.24, now + 0.9);
-        newGain.connect(this.audio.masterGain);
+        newGain.gain.linearRampToValueAtTime(0.16, now + 0.9);
+        newGain.connect(this._ensureOutputNode(ctx));
         this.currentGain = newGain;
 
         this.step = 0;
@@ -956,6 +984,7 @@
       }
 
       _tickStep() {
+        if (typeof document !== 'undefined' && document.hidden) return;
         const ctx = this.audio.ctx;
         if (!ctx || ctx.state !== 'running' || !this.currentGain || !this.pattern) return;
         const now = ctx.currentTime;
@@ -1691,13 +1720,13 @@
 
     const unlockAudio = () => {
       bgm.unlockAndPlay();
-      window.removeEventListener('keydown', unlockAudio);
-      window.removeEventListener('mousedown', unlockAudio);
-      window.removeEventListener('touchstart', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio, true);
+      window.removeEventListener('mousedown', unlockAudio, true);
+      window.removeEventListener('touchstart', unlockAudio, true);
     };
-    window.addEventListener('keydown', unlockAudio);
-    window.addEventListener('mousedown', unlockAudio);
-    window.addEventListener('touchstart', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, true);
+    window.addEventListener('mousedown', unlockAudio, true);
+    window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
 
     // ========================================================================
     // 2Dハイブリッド・マルチタッチイベント処理
@@ -1824,6 +1853,7 @@
       lightningTargetX: 0,
       lightningTargetY: 0,
       bombCooldown: 0,
+      laserSfxCooldown: 0,
       gameOver: false,
       sectorClear: false,
       bannerData: null,
@@ -2325,7 +2355,10 @@
         if (res.count > 0) {
           state.score += res.count * 0.25;
           debrisParticles.burst(Math.min(6, res.count), targetX, targetY);
-          if (Math.random() < 0.25) game.audio.playSynth('laser', targetX, targetY, 0.11);
+          if (state.laserSfxCooldown <= 0) {
+            state.laserSfxCooldown = 0.095;
+            game.audio.playSynth('laser', targetX, targetY, 0.09);
+          }
         } else if (res.hitHard && Math.random() < 0.2) {
           sparkParticles.burst(3, targetX, targetY);
         }
@@ -2345,6 +2378,7 @@
       const regenRate = Math.max(7.5, 13 - state.sector * 0.45);
       state.energy = Math.min(100, state.energy + regenRate * dt);
       if (state.bombCooldown > 0) state.bombCooldown -= dt;
+      if (state.laserSfxCooldown > 0) state.laserSfxCooldown -= dt;
 
       const bombTriggered = inp.isKeyJustPressed('Space') || touchState.bombQueued;
       touchState.bombQueued = false;
