@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STORM DIGGER INFINITE - プロシージャル2Dアクション・サンドボックス</title>
+  <title>STORM DIGGER ∞</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +17,7 @@
       height: 100%;
       overflow: hidden;
       background: #060912;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", system-ui, sans-serif;
       color: #e8f1ff;
     }
     #game-canvas {
@@ -27,13 +27,49 @@
       cursor: crosshair;
     }
 
-    /* 画面左上：シンプルで情報密度の高い日本語HUD */
+    /* 画面右上：コンパクト言語切替バー */
+    #lang-switcher {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(8, 13, 24, 0.82);
+      border: 1px solid rgba(96, 185, 255, 0.35);
+      border-radius: 7px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .lang-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .lang-btn.active {
+      color: #06121e;
+      background: #38bdf8;
+      border-color: #7dd3fc;
+    }
+
+    /* 画面左上：シンプルで情報密度の高いHUD */
     #hud-top-left {
       position: fixed;
       top: 12px;
       left: 12px;
       z-index: 20;
-      width: 300px;
+      width: 310px;
       padding: 10px 12px;
       background: rgba(8, 13, 24, 0.80);
       border: 1px solid rgba(96, 185, 255, 0.35);
@@ -176,7 +212,7 @@
       border: 1px solid rgba(103, 232, 249, 0.45);
       border-radius: 12px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-      max-width: 440px;
+      max-width: 460px;
     }
     .banner-card h2 {
       font-size: 24px;
@@ -208,6 +244,14 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
+  <!-- 右上：多言語切替バー -->
+  <div id="lang-switcher" aria-label="Language Switcher">
+    <button class="lang-btn" data-lang="ja">JP</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="ko">KR</button>
+    <button class="lang-btn" data-lang="zh">ZH</button>
+  </div>
+
   <div id="hud-top-left">
     <div class="hud-title">
       <span>STORM DIGGER ∞</span>
@@ -217,56 +261,50 @@
       </span>
     </div>
     <div class="hud-row">
-      <span class="hud-label">バイオーム</span>
-      <span id="hud-biome" class="biome-badge">砂漠の嵐</span>
+      <span id="lbl-biome" class="hud-label">バイオーム</span>
+      <span id="hud-biome" class="biome-badge"></span>
     </div>
     <div class="hud-row">
-      <span class="hud-label">現在の天候</span>
-      <span id="hud-weather" class="weather-badge">快晴・微風</span>
+      <span id="lbl-weather" class="hud-label">現在の天候</span>
+      <span id="hud-weather" class="weather-badge"></span>
     </div>
     <div class="hud-row">
-      <span class="hud-label">環境 (風/水位/重力)</span>
-      <span id="hud-env" class="hud-val">0 m/s / 10% / 1.0G</span>
+      <span id="lbl-env" class="hud-label">環境 (風/水位/重力)</span>
+      <span id="hud-env" class="hud-val"></span>
     </div>
     <div class="hud-row">
-      <span class="hud-label">BGM (自動作曲)</span>
-      <span id="hud-bgm" class="bgm-tag">Phrygian / 120 BPM</span>
+      <span id="lbl-bgm" class="hud-label">BGM (自動作曲)</span>
+      <span id="hud-bgm" class="bgm-tag"></span>
     </div>
     <div class="hud-divider"></div>
     <div class="hud-row">
-      <span class="hud-label">スコア / 残り時間</span>
-      <span id="hud-score" class="hud-val">0 / 90s</span>
+      <span id="lbl-score" class="hud-label">スコア / 残り時間</span>
+      <span id="hud-score" class="hud-val"></span>
     </div>
     <div class="hud-row">
-      <span class="hud-label">コア回収 (必須)</span>
-      <span id="hud-cores" class="hud-val">0 / 3</span>
+      <span id="lbl-cores" class="hud-label">コア回収 (必須)</span>
+      <span id="hud-cores" class="hud-val"></span>
     </div>
     <div class="hud-row" style="margin-top:3px;">
-      <span class="hud-label">機体耐久 (HP)</span>
+      <span id="lbl-hp" class="hud-label">機体耐久 (HP)</span>
       <span id="hud-hp-text" class="hud-val">100%</span>
     </div>
     <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill"></div></div>
     <div class="hud-row">
-      <span class="hud-label">エネルギー</span>
+      <span id="lbl-energy" class="hud-label">エネルギー</span>
       <span id="hud-en-text" class="hud-val">100%</span>
     </div>
     <div class="bar-wrap"><div id="hud-en-bar" class="bar-fill energy"></div></div>
 
     <div class="hud-divider"></div>
-    <div class="hud-controls">
-      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動・上昇</div>
-      <div><kbd>左クリック</kbd> 掘削レーザー (土・砂・岩)</div>
-      <div><kbd>右クリック</kbd> / <kbd>E</kbd> 補強ブロック設置</div>
-      <div><kbd>Space</kbd> 衝撃ボム (岩破壊・敵撃破)</div>
-      <div><kbd>R</kbd> リスタート / <kbd>M</kbd> 音量切替</div>
-    </div>
+    <div id="hud-controls" class="hud-controls"></div>
   </div>
 
   <div id="overlay-banner">
     <div class="banner-card">
-      <h2 id="banner-title">SECTOR CLEAR!</h2>
+      <h2 id="banner-title"></h2>
       <p id="banner-desc"></p>
-      <button id="banner-btn" class="banner-btn">次のセクターへ</button>
+      <button id="banner-btn" class="banner-btn"></button>
     </div>
   </div>
 
@@ -274,21 +312,265 @@
     import SW from './secondworld.js';
 
     // ========================================================================
+    // 多言語辞書 (I18N) - キーを追加するだけで新言語へ容易に拡張可能
+    // ========================================================================
+    const I18N = {
+      ja: {
+        docTitle: 'STORM DIGGER ∞ - プロシージャル2Dアクション・サンドボックス',
+        dangerLabel: (rank) => `危険度 ${rank}`,
+        lblBiome: 'バイオーム',
+        lblWeather: '現在の天候',
+        lblEnv: '環境 (風/水位/重力)',
+        lblBgm: 'BGM (自動作曲)',
+        lblScore: 'スコア / 残り時間',
+        lblCores: 'コア回収 (必須)',
+        lblHp: '機体耐久 (HP)',
+        lblEnergy: 'エネルギー',
+        envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 水位${waterPct}% / ${grav}G`,
+        controlsHtml:
+          '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動・上昇</div>' +
+          '<div><kbd>左クリック</kbd> 掘削レーザー (土・砂・岩)</div>' +
+          '<div><kbd>右クリック</kbd> / <kbd>E</kbd> 補強ブロック設置</div>' +
+          '<div><kbd>Space</kbd> 衝撃ボム (岩破壊・敵撃破)</div>' +
+          '<div><kbd>R</kbd> リスタート / <kbd>M</kbd> 音量切替</div>',
+        clearTitle: (sec) => `SECTOR ${sec} CLEAR!`,
+        clearDesc: (biomeName, bonus, total) =>
+          `${biomeName} を踏破しました！\nクリアボーナス: +${bonus} pts\n現在スコア: ${total}\n\n次セクターでは世界観・地形・BGMが一変します。`,
+        clearBtn: (nextSec) => `セクター ${nextSec} へワープ`,
+        failTitle: 'MISSION FAILED',
+        failDesc: (sec, biomeName, reason, total) =>
+          `セクター ${sec} (${biomeName})\n${reason}\n最終スコア: ${total}`,
+        failBtn: 'セクター1からリトライ',
+        reasonHull: '機体が大破しました。',
+        reasonTimeout: '制限時間を超過し、嵐に飲み込まれました。',
+        reasonFluid: (fluidName) => `${fluidName}に沈みました。`,
+        reasonLightning: '落雷・放電に直撃しました。',
+        reasonEnemy: '敵ドローンに撃破されました。',
+        biomes: {
+          desert: '砂漠の嵐',
+          abyss: '深海の海底遺跡',
+          volcano: 'マグマ火山帯',
+          cryo: '氷結のクリスタル洞窟',
+          acid: '酸の雨が降る毒沼',
+          asteroid: '低重力小惑星帯',
+        },
+        fluids: {
+          desert: 'オアシス水',
+          abyss: '深海水',
+          volcano: 'マグマ',
+          cryo: '極低温水',
+          acid: '強酸沼',
+          asteroid: 'プラズマ液',
+        },
+        weathers: {
+          desert_0: '熱風・砂塵', desert_1: '大砂嵐', desert_2: '乾いた雷嵐',
+          abyss_0: '深海流・静穏', abyss_1: '海溝の激流', abyss_2: '熱水噴出・雷',
+          volcano_0: '火山灰・熱風', volcano_1: '噴火・マグマ上昇', volcano_2: '火山雷',
+          cryo_0: 'ダイヤモンドダスト', cryo_1: '猛吹雪', cryo_2: '磁気嵐・氷雷',
+          acid_0: '霧雨・毒気', acid_1: '強酸の豪雨', acid_2: '酸雷嵐',
+          asteroid_0: '宇宙塵・微風', asteroid_1: '太陽風・磁気嵐', asteroid_2: 'プラズマ放電',
+        },
+      },
+      en: {
+        docTitle: 'STORM DIGGER ∞ - Procedural 2D Action Sandbox',
+        dangerLabel: (rank) => `THREAT ${rank}`,
+        lblBiome: 'Biome',
+        lblWeather: 'Weather',
+        lblEnv: 'Env (Wind/Fluid/G)',
+        lblBgm: 'BGM (Procedural)',
+        lblScore: 'Score / Time Left',
+        lblCores: 'Cores (Required)',
+        lblHp: 'Hull Integrity (HP)',
+        lblEnergy: 'Energy',
+        envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / Lvl ${waterPct}% / ${grav}G`,
+        controlsHtml:
+          '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move & Thrust</div>' +
+          '<div><kbd>Left Click</kbd> Mining Laser (Dirt/Sand/Rock)</div>' +
+          '<div><kbd>Right Click</kbd> / <kbd>E</kbd> Place Barrier Block</div>' +
+          '<div><kbd>Space</kbd> Pulse Bomb (Break Rock / Enemies)</div>' +
+          '<div><kbd>R</kbd> Restart / <kbd>M</kbd> Mute Audio</div>',
+        clearTitle: (sec) => `SECTOR ${sec} CLEAR!`,
+        clearDesc: (biomeName, bonus, total) =>
+          `Cleared ${biomeName}!\nClear Bonus: +${bonus} pts\nTotal Score: ${total}\n\nNext sector shifts world, terrain, and BGM.`,
+        clearBtn: (nextSec) => `Warp to Sector ${nextSec}`,
+        failTitle: 'MISSION FAILED',
+        failDesc: (sec, biomeName, reason, total) =>
+          `Sector ${sec} (${biomeName})\n${reason}\nFinal Score: ${total}`,
+        failBtn: 'Retry from Sector 1',
+        reasonHull: 'Your drone hull was destroyed.',
+        reasonTimeout: 'Time expired and the storm overwhelmed your drone.',
+        reasonFluid: (fluidName) => `Submerged in ${fluidName}.`,
+        reasonLightning: 'Struck directly by lightning discharge.',
+        reasonEnemy: 'Destroyed by patrol drone.',
+        biomes: {
+          desert: 'Desert Storm',
+          abyss: 'Abyssal Ruins',
+          volcano: 'Magma Caldera',
+          cryo: 'Cryo Crystal Cavern',
+          acid: 'Acidic Toxic Swamp',
+          asteroid: 'Low-G Asteroid Belt',
+        },
+        fluids: {
+          desert: 'Oasis Water',
+          abyss: 'Abyssal Water',
+          volcano: 'Molten Magma',
+          cryo: 'Cryo Water',
+          acid: 'Corrosive Acid',
+          asteroid: 'Plasma Fluid',
+        },
+        weathers: {
+          desert_0: 'Hot Gusts', desert_1: 'Severe Sandstorm', desert_2: 'Dry Lightning',
+          abyss_0: 'Calm Current', abyss_1: 'Trench Surge', abyss_2: 'Hydrothermal Storm',
+          volcano_0: 'Ash Wind', volcano_1: 'Eruption & Magma Rise', volcano_2: 'Volcanic Lightning',
+          cryo_0: 'Diamond Dust', cryo_1: 'Blizzard', cryo_2: 'Magnetic Frost Storm',
+          acid_0: 'Toxic Drizzle', acid_1: 'Heavy Acid Rain', acid_2: 'Acidic Thunderstorm',
+          asteroid_0: 'Cosmic Dust', asteroid_1: 'Solar Magnetic Storm', asteroid_2: 'Plasma Discharge',
+        },
+      },
+      ko: {
+        docTitle: 'STORM DIGGER ∞ - 절차적 2D 액션 샌드박스',
+        dangerLabel: (rank) => `위험도 ${rank}`,
+        lblBiome: '바이옴',
+        lblWeather: '현재 날씨',
+        lblEnv: '환경 (바람/수위/중력)',
+        lblBgm: 'BGM (자동 작곡)',
+        lblScore: '점수 / 남은 시간',
+        lblCores: '코어 회수 (필수)',
+        lblHp: '기체 내구도 (HP)',
+        lblEnergy: '에너지',
+        envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 수위${waterPct}% / ${grav}G`,
+        controlsHtml:
+          '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 이동 및 상승</div>' +
+          '<div><kbd>좌클릭</kbd> 굴착 레이저 (흙·모래·바위)</div>' +
+          '<div><kbd>우클릭</kbd> / <kbd>E</kbd> 보강 블록 설치</div>' +
+          '<div><kbd>Space</kbd> 충격 폭탄 (암석 파괴·적 격파)</div>' +
+          '<div><kbd>R</kbd> 재시작 / <kbd>M</kbd> 음소거 전환</div>',
+        clearTitle: (sec) => `SECTOR ${sec} CLEAR!`,
+        clearDesc: (biomeName, bonus, total) =>
+          `${biomeName} 구역을 돌파했습니다!\n클리어 보너스: +${bonus} pts\n현재 점수: ${total}\n\n다음 섹터에서는 세계관·지형·BGM이 완전히 바뀝니다.`,
+        clearBtn: (nextSec) => `섹터 ${nextSec}(으)로 워프`,
+        failTitle: 'MISSION FAILED',
+        failDesc: (sec, biomeName, reason, total) =>
+          `섹터 ${sec} (${biomeName})\n${reason}\n최종 점수: ${total}`,
+        failBtn: '섹터 1부터 다시 시작',
+        reasonHull: '드론 기체가 대파되었습니다.',
+        reasonTimeout: '제한 시간을 초과하여 폭풍에 휩쓸렸습니다.',
+        reasonFluid: (fluidName) => `${fluidName}에 침수되었습니다.`,
+        reasonLightning: '낙뢰·방전에 직격당했습니다.',
+        reasonEnemy: '적 순찰 드론에게 격파되었습니다.',
+        biomes: {
+          desert: '사막의 폭풍',
+          abyss: '심해의 해저 유적',
+          volcano: '마그마 화산 지대',
+          cryo: '빙결 크리스탈 동굴',
+          acid: '산성비가 내리는 독늪',
+          asteroid: '저중력 소행성대',
+        },
+        fluids: {
+          desert: '오아시스 물',
+          abyss: '심해수',
+          volcano: '마그마',
+          cryo: '극저온수',
+          acid: '강산 늪',
+          asteroid: '플라즈마 액체',
+        },
+        weathers: {
+          desert_0: '열풍·모래먼지', desert_1: '대규모 모래폭풍', desert_2: '마른 뇌우',
+          abyss_0: '심해류·평온', abyss_1: '해구 격류', abyss_2: '열수 분출·번개',
+          volcano_0: '화산재·열풍', volcano_1: '분화·마그마 상승', volcano_2: '화산 번개',
+          cryo_0: '다이아몬드 더스트', cryo_1: '맹렬한 눈보라', cryo_2: '자기 폭풍·빙뢰',
+          acid_0: '독성 이슬비', acid_1: '강산 폭우', acid_2: '산성 뇌우',
+          asteroid_0: '우주 먼지·미풍', asteroid_1: '태양풍·자기 폭풍', asteroid_2: '플라즈마 방전',
+        },
+      },
+      zh: {
+        docTitle: 'STORM DIGGER ∞ - 程序化2D动作沙盒',
+        dangerLabel: (rank) => `危险度 ${rank}`,
+        lblBiome: '生态群落',
+        lblWeather: '当前天气',
+        lblEnv: '环境 (风/水位/重力)',
+        lblBgm: 'BGM (自动作曲)',
+        lblScore: '分数 / 剩余时间',
+        lblCores: '核心收集 (必需)',
+        lblHp: '机体耐久 (HP)',
+        lblEnergy: '能量',
+        envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 水位${waterPct}% / ${grav}G`,
+        controlsHtml:
+          '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移动与爬升</div>' +
+          '<div><kbd>左键</kbd> 挖掘激光 (泥土·沙·岩石)</div>' +
+          '<div><kbd>右键</kbd> / <kbd>E</kbd> 放置加固方块</div>' +
+          '<div><kbd>Space</kbd> 脉冲炸弹 (炸碎岩石·消灭敌机)</div>' +
+          '<div><kbd>R</kbd> 重新开始 / <kbd>M</kbd> 静音切换</div>',
+        clearTitle: (sec) => `SECTOR ${sec} CLEAR!`,
+        clearDesc: (biomeName, bonus, total) =>
+          `已突破 ${biomeName}！\n通关奖励: +${bonus} pts\n当前分数: ${total}\n\n下一星区将切换全新世界观、地形与BGM。`,
+        clearBtn: (nextSec) => `跃迁至第 ${nextSec} 星区`,
+        failTitle: 'MISSION FAILED',
+        failDesc: (sec, biomeName, reason, total) =>
+          `第 ${sec} 星区 (${biomeName})\n${reason}\n最终分数: ${total}`,
+        failBtn: '从第 1 星区重试',
+        reasonHull: '无人机机体已损毁。',
+        reasonTimeout: '超出限时，无人机被风暴吞没。',
+        reasonFluid: (fluidName) => `沉入${fluidName}中。`,
+        reasonLightning: '遭到雷击或电浆放电直击。',
+        reasonEnemy: '被敌方巡逻无人机击毁。',
+        biomes: {
+          desert: '沙漠风暴',
+          abyss: '深海海底遗迹',
+          volcano: '岩浆火山带',
+          cryo: '冰结水晶洞窟',
+          acid: '酸雨毒沼',
+          asteroid: '低重力小行星带',
+        },
+        fluids: {
+          desert: '绿洲之水',
+          abyss: '深海水',
+          volcano: '炽热岩浆',
+          cryo: '极寒冰水',
+          acid: '强酸沼泽',
+          asteroid: '等离子液',
+        },
+        weathers: {
+          desert_0: '热风扬沙', desert_1: '特大沙尘暴', desert_2: '干雷暴',
+          abyss_0: '深海平流', abyss_1: '海沟激流', abyss_2: '热泉喷发·雷暴',
+          volcano_0: '火山灰·热风', volcano_1: '喷发·岩浆上涨', volcano_2: '火山雷暴',
+          cryo_0: '钻石星尘', cryo_1: '猛烈暴风雪', cryo_2: '磁暴·冰雷',
+          acid_0: '毒雾细雨', acid_1: '强酸暴雨', acid_2: '酸雨雷暴',
+          asteroid_0: '宇宙尘埃', asteroid_1: '太阳风·磁暴', asteroid_2: '等离子放电',
+        },
+      },
+    };
+
+    function detectInitialLang() {
+      const navLang = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language.toLowerCase() : 'en';
+      if (navLang.startsWith('ja')) return 'ja';
+      if (navLang.startsWith('ko')) return 'ko';
+      if (navLang.startsWith('zh')) return 'zh';
+      if (navLang.startsWith('en')) return 'en';
+      return 'en';
+    }
+
+    let currentLang = detectInitialLang();
+    function t() {
+      return I18N[currentLang] || I18N.en;
+    }
+
+    // ========================================================================
     // 定数・マテリアル定義
     // ========================================================================
     const WORLD_W = 1600;
     const WORLD_H = 800;
     const PIXEL_SCALE = 4;
-    const GRID_W = WORLD_W / PIXEL_SCALE; // 400
-    const GRID_H = WORLD_H / PIXEL_SCALE; // 200
+    const GRID_W = WORLD_W / PIXEL_SCALE;
+    const GRID_H = WORLD_H / PIXEL_SCALE;
 
     const MAT_AIR = 0;
     const MAT_ROCK = 1;
     const MAT_DIRT = 2;
     const MAT_SAND = 3;
-    const MAT_FLUID = 4;   // バイオーム固有流体（水 / マグマ / 酸 / 液体窒素）
-    const MAT_BLOCK = 5;   // プレイヤーの補強ブロック
-    const MAT_BEDROCK = 6; // 破壊不能な岩盤
+    const MAT_FLUID = 4;
+    const MAT_BLOCK = 5;
+    const MAT_BEDROCK = 6;
 
     // ========================================================================
     // 6種類のプロシージャル・バイオーム定義
@@ -296,225 +578,147 @@
     const BIOMES = [
       {
         id: 'desert',
-        name: '砂漠の嵐',
         badgeBg: 'rgba(245, 158, 11, 0.22)',
         badgeColor: '#fcd34d',
-        skyTop: '#231109',
-        skyMid: '#5c2612',
-        skyBot: '#9a491f',
-        mtnFar: '#3a1a0d',
-        mtnNear: '#522513',
+        skyTop: '#231109', skyMid: '#5c2612', skyBot: '#9a491f',
+        mtnFar: '#3a1a0d', mtnNear: '#522513',
         ambient: [0.95, 0.82, 0.65],
         lightColor: [1.0, 0.85, 0.45],
-        bloomThresh: 0.68,
-        bloomInt: 0.6,
+        bloomThresh: 0.68, bloomInt: 0.6,
         gravityMul: 1.0,
-        fluidName: 'オアシス水',
         fluidDamage: 4,
         fluidTop: [0.16, 0.65, 0.85, 0.65],
         fluidBottom: [0.05, 0.25, 0.42, 0.88],
         fluidFoam: [0.9, 0.96, 1.0, 0.85],
         fluidCellRGB: [52, 165, 225, 195],
-        rockRGB: [110, 68, 48],
-        dirtRGB: [158, 98, 56],
-        topRGB: [188, 128, 72],
-        sandRGB: [236, 192, 108],
+        rockRGB: [110, 68, 48], dirtRGB: [158, 98, 56], topRGB: [188, 128, 72], sandRGB: [236, 192, 108],
         archetypes: ['dunes', 'labyrinth'],
         weatherCycle: [
-          { label: '熱風・砂塵', badge: 'gale', type: 'sandstorm', intensity: 0.55, wind: -150, rainRate: 0, floodRate: -1 },
-          { label: '大砂嵐', badge: 'gale', type: 'sandstorm', intensity: 1.0, wind: -380, rainRate: 0, floodRate: 0 },
-          { label: '乾いた雷嵐', badge: 'storm', type: 'sandstorm', intensity: 0.9, wind: 310, rainRate: 0, floodRate: 0, lightning: true },
+          { key: 'desert_0', badge: 'gale', type: 'sandstorm', intensity: 0.55, wind: -150, rainRate: 0, floodRate: -1 },
+          { key: 'desert_1', badge: 'gale', type: 'sandstorm', intensity: 1.0, wind: -380, rainRate: 0, floodRate: 0 },
+          { key: 'desert_2', badge: 'storm', type: 'sandstorm', intensity: 0.9, wind: 310, rainRate: 0, floodRate: 0, lightning: true },
         ],
-        musicStyle: 'desert',
-        scaleName: 'Phrygian',
-        scaleIntervals: [0, 1, 4, 5, 7, 8, 10],
-        bpmRange: [112, 128],
-        rootMidi: 50, // D3
+        musicStyle: 'desert', scaleName: 'Phrygian', scaleIntervals: [0, 1, 4, 5, 7, 8, 10], bpmRange: [112, 128], rootMidi: 50,
       },
       {
         id: 'abyss',
-        name: '深海の海底遺跡',
         badgeBg: 'rgba(6, 182, 212, 0.22)',
         badgeColor: '#67e8f9',
-        skyTop: '#030b1a',
-        skyMid: '#071e36',
-        skyBot: '#0d3659',
-        mtnFar: '#06182c',
-        mtnNear: '#0b2540',
+        skyTop: '#030b1a', skyMid: '#071e36', skyBot: '#0d3659',
+        mtnFar: '#06182c', mtnNear: '#0b2540',
         ambient: [0.58, 0.82, 0.95],
         lightColor: [0.35, 0.95, 1.0],
-        bloomThresh: 0.62,
-        bloomInt: 0.8,
+        bloomThresh: 0.62, bloomInt: 0.8,
         gravityMul: 0.62,
-        fluidName: '深海水',
         fluidDamage: 6,
         fluidTop: [0.08, 0.58, 0.88, 0.68],
         fluidBottom: [0.02, 0.14, 0.32, 0.9],
         fluidFoam: [0.65, 0.95, 1.0, 0.9],
         fluidCellRGB: [38, 155, 240, 200],
-        rockRGB: [44, 64, 82],
-        dirtRGB: [58, 92, 108],
-        topRGB: [48, 168, 162],
-        sandRGB: [185, 205, 192],
+        rockRGB: [44, 64, 82], dirtRGB: [58, 92, 108], topRGB: [48, 168, 162], sandRGB: [185, 205, 192],
         archetypes: ['caverns', 'labyrinth'],
         weatherCycle: [
-          { label: '深海流・静穏', badge: '', type: 'rain', intensity: 0.25, wind: -40, rainRate: 6, floodRate: 3 },
-          { label: '海溝の激流', badge: 'rain', type: 'rain', intensity: 0.95, wind: -220, rainRate: 24, floodRate: 11 },
-          { label: '熱水噴出・雷', badge: 'storm', type: 'rain', intensity: 1.0, wind: 200, rainRate: 28, floodRate: 13, lightning: true },
+          { key: 'abyss_0', badge: '', type: 'rain', intensity: 0.25, wind: -40, rainRate: 6, floodRate: 3 },
+          { key: 'abyss_1', badge: 'rain', type: 'rain', intensity: 0.95, wind: -220, rainRate: 24, floodRate: 11 },
+          { key: 'abyss_2', badge: 'storm', type: 'rain', intensity: 1.0, wind: 200, rainRate: 28, floodRate: 13, lightning: true },
         ],
-        musicStyle: 'ambient',
-        scaleName: 'Lydian',
-        scaleIntervals: [0, 2, 4, 6, 7, 9, 11],
-        bpmRange: [74, 88],
-        rootMidi: 53, // F3
+        musicStyle: 'ambient', scaleName: 'Lydian', scaleIntervals: [0, 2, 4, 6, 7, 9, 11], bpmRange: [74, 88], rootMidi: 53,
       },
       {
         id: 'volcano',
-        name: 'マグマ火山帯',
         badgeBg: 'rgba(239, 68, 68, 0.26)',
         badgeColor: '#fca5a5',
-        skyTop: '#160506',
-        skyMid: '#3a0e0e',
-        skyBot: '#6e1d12',
-        mtnFar: '#270b0b',
-        mtnNear: '#3d1310',
+        skyTop: '#160506', skyMid: '#3a0e0e', skyBot: '#6e1d12',
+        mtnFar: '#270b0b', mtnNear: '#3d1310',
         ambient: [0.78, 0.56, 0.52],
         lightColor: [1.0, 0.55, 0.2],
-        bloomThresh: 0.56,
-        bloomInt: 0.9,
+        bloomThresh: 0.56, bloomInt: 0.9,
         gravityMul: 1.08,
-        fluidName: 'マグマ',
         fluidDamage: 32,
         fluidTop: [1.0, 0.42, 0.08, 0.88],
         fluidBottom: [0.65, 0.08, 0.02, 0.96],
         fluidFoam: [1.0, 0.92, 0.45, 0.98],
         fluidCellRGB: [255, 95, 24, 235],
-        rockRGB: [48, 42, 46],
-        dirtRGB: [88, 52, 44],
-        topRGB: [128, 64, 42],
-        sandRGB: [125, 108, 98],
+        rockRGB: [48, 42, 46], dirtRGB: [88, 52, 44], topRGB: [128, 64, 42], sandRGB: [125, 108, 98],
         archetypes: ['caverns', 'dunes'],
         weatherCycle: [
-          { label: '火山灰・熱風', badge: 'gale', type: 'sandstorm', intensity: 0.6, wind: -160, rainRate: 0, floodRate: 2 },
-          { label: '噴火・マグマ上昇', badge: 'storm', type: 'sandstorm', intensity: 1.0, wind: 260, rainRate: 0, floodRate: 10, lightning: true },
-          { label: '火山雷', badge: 'storm', type: 'sandstorm', intensity: 0.95, wind: -310, rainRate: 0, floodRate: 8, lightning: true },
+          { key: 'volcano_0', badge: 'gale', type: 'sandstorm', intensity: 0.6, wind: -160, rainRate: 0, floodRate: 2 },
+          { key: 'volcano_1', badge: 'storm', type: 'sandstorm', intensity: 1.0, wind: 260, rainRate: 0, floodRate: 10, lightning: true },
+          { key: 'volcano_2', badge: 'storm', type: 'sandstorm', intensity: 0.95, wind: -310, rainRate: 0, floodRate: 8, lightning: true },
         ],
-        musicStyle: 'intense',
-        scaleName: 'Harmonic Min',
-        scaleIntervals: [0, 2, 3, 5, 7, 8, 11],
-        bpmRange: [130, 148],
-        rootMidi: 45, // A2
+        musicStyle: 'intense', scaleName: 'Harmonic Min', scaleIntervals: [0, 2, 3, 5, 7, 8, 11], bpmRange: [130, 148], rootMidi: 45,
       },
       {
         id: 'cryo',
-        name: '氷結のクリスタル洞窟',
         badgeBg: 'rgba(167, 139, 250, 0.24)',
         badgeColor: '#ddd6fe',
-        skyTop: '#0b0e24',
-        skyMid: '#1a2752',
-        skyBot: '#2e477a',
-        mtnFar: '#162347',
-        mtnNear: '#23386b',
+        skyTop: '#0b0e24', skyMid: '#1a2752', skyBot: '#2e477a',
+        mtnFar: '#162347', mtnNear: '#23386b',
         ambient: [0.78, 0.88, 1.0],
         lightColor: [0.7, 0.9, 1.0],
-        bloomThresh: 0.62,
-        bloomInt: 0.78,
+        bloomThresh: 0.62, bloomInt: 0.78,
         gravityMul: 0.92,
-        fluidName: '極低温水',
         fluidDamage: 14,
         fluidTop: [0.35, 0.85, 1.0, 0.68],
         fluidBottom: [0.08, 0.32, 0.65, 0.88],
         fluidFoam: [0.95, 0.99, 1.0, 0.95],
         fluidCellRGB: [110, 220, 255, 200],
-        rockRGB: [62, 86, 128],
-        dirtRGB: [98, 138, 178],
-        topRGB: [215, 240, 255],
-        sandRGB: [228, 242, 252],
+        rockRGB: [62, 86, 128], dirtRGB: [98, 138, 178], topRGB: [215, 240, 255], sandRGB: [228, 242, 252],
         archetypes: ['caverns', 'floating'],
         weatherCycle: [
-          { label: 'ダイヤモンドダスト', badge: '', type: 'snow', intensity: 0.45, wind: -35, rainRate: 0, floodRate: -1 },
-          { label: '猛吹雪', badge: 'gale', type: 'snow', intensity: 1.0, wind: -330, rainRate: 0, floodRate: 3 },
-          { label: '磁気嵐・氷雷', badge: 'storm', type: 'snow', intensity: 0.95, wind: 280, rainRate: 0, floodRate: 5, lightning: true },
+          { key: 'cryo_0', badge: '', type: 'snow', intensity: 0.45, wind: -35, rainRate: 0, floodRate: -1 },
+          { key: 'cryo_1', badge: 'gale', type: 'snow', intensity: 1.0, wind: -330, rainRate: 0, floodRate: 3 },
+          { key: 'cryo_2', badge: 'storm', type: 'snow', intensity: 0.95, wind: 280, rainRate: 0, floodRate: 5, lightning: true },
         ],
-        musicStyle: 'ambient',
-        scaleName: 'Lydian',
-        scaleIntervals: [0, 2, 4, 6, 7, 9, 11],
-        bpmRange: [78, 94],
-        rootMidi: 55, // G3
+        musicStyle: 'ambient', scaleName: 'Lydian', scaleIntervals: [0, 2, 4, 6, 7, 9, 11], bpmRange: [78, 94], rootMidi: 55,
       },
       {
         id: 'acid',
-        name: '酸の雨が降る毒沼',
         badgeBg: 'rgba(132, 204, 22, 0.24)',
         badgeColor: '#bef264',
-        skyTop: '#0d1908',
-        skyMid: '#1e3811',
-        skyBot: '#32591a',
-        mtnFar: '#16290c',
-        mtnNear: '#223e13',
+        skyTop: '#0d1908', skyMid: '#1e3811', skyBot: '#32591a',
+        mtnFar: '#16290c', mtnNear: '#223e13',
         ambient: [0.74, 0.92, 0.62],
         lightColor: [0.65, 1.0, 0.3],
-        bloomThresh: 0.6,
-        bloomInt: 0.78,
+        bloomThresh: 0.6, bloomInt: 0.78,
         gravityMul: 1.0,
-        fluidName: '強酸沼',
         fluidDamage: 24,
         fluidTop: [0.48, 0.95, 0.16, 0.72],
         fluidBottom: [0.14, 0.38, 0.05, 0.92],
         fluidFoam: [0.85, 1.0, 0.55, 0.92],
         fluidCellRGB: [130, 235, 50, 210],
-        rockRGB: [56, 66, 52],
-        dirtRGB: [84, 96, 58],
-        topRGB: [118, 178, 54],
-        sandRGB: [188, 192, 88],
+        rockRGB: [56, 66, 52], dirtRGB: [84, 96, 58], topRGB: [118, 178, 54], sandRGB: [188, 192, 88],
         archetypes: ['labyrinth', 'caverns'],
         weatherCycle: [
-          { label: '霧雨・毒気', badge: 'rain', type: 'rain', intensity: 0.45, wind: -60, rainRate: 10, floodRate: 3 },
-          { label: '強酸の豪雨', badge: 'rain', type: 'rain', intensity: 1.0, wind: -180, rainRate: 30, floodRate: 11 },
-          { label: '酸雷嵐', badge: 'storm', type: 'rain', intensity: 1.0, wind: 250, rainRate: 34, floodRate: 14, lightning: true },
+          { key: 'acid_0', badge: 'rain', type: 'rain', intensity: 0.45, wind: -60, rainRate: 10, floodRate: 3 },
+          { key: 'acid_1', badge: 'rain', type: 'rain', intensity: 1.0, wind: -180, rainRate: 30, floodRate: 11 },
+          { key: 'acid_2', badge: 'storm', type: 'rain', intensity: 1.0, wind: 250, rainRate: 34, floodRate: 14, lightning: true },
         ],
-        musicStyle: 'intense',
-        scaleName: 'Min Pentatonic',
-        scaleIntervals: [0, 3, 5, 7, 10],
-        bpmRange: [122, 138],
-        rootMidi: 48, // C3
+        musicStyle: 'intense', scaleName: 'Min Pentatonic', scaleIntervals: [0, 3, 5, 7, 10], bpmRange: [122, 138], rootMidi: 48,
       },
       {
         id: 'asteroid',
-        name: '低重力小惑星帯',
         badgeBg: 'rgba(192, 132, 252, 0.24)',
         badgeColor: '#e9d5ff',
-        skyTop: '#03030c',
-        skyMid: '#120a2e',
-        skyBot: '#24144f',
-        mtnFar: '#120d28',
-        mtnNear: '#1c153d',
+        skyTop: '#03030c', skyMid: '#120a2e', skyBot: '#24144f',
+        mtnFar: '#120d28', mtnNear: '#1c153d',
         ambient: [0.76, 0.72, 0.96],
         lightColor: [0.78, 0.55, 1.0],
-        bloomThresh: 0.55,
-        bloomInt: 0.88,
+        bloomThresh: 0.55, bloomInt: 0.88,
         gravityMul: 0.38,
-        fluidName: 'プラズマ液',
         fluidDamage: 20,
         fluidTop: [0.68, 0.28, 0.98, 0.72],
         fluidBottom: [0.22, 0.06, 0.45, 0.92],
         fluidFoam: [0.92, 0.75, 1.0, 0.95],
         fluidCellRGB: [175, 85, 255, 210],
-        rockRGB: [64, 58, 86],
-        dirtRGB: [96, 86, 128],
-        topRGB: [138, 122, 178],
-        sandRGB: [172, 165, 198],
+        rockRGB: [64, 58, 86], dirtRGB: [96, 86, 128], topRGB: [138, 122, 178], sandRGB: [172, 165, 198],
         archetypes: ['floating', 'caverns'],
         weatherCycle: [
-          { label: '宇宙塵・微風', badge: '', type: 'snow', intensity: 0.35, wind: -20, rainRate: 0, floodRate: 0 },
-          { label: '太陽風・磁気嵐', badge: 'storm', type: 'sandstorm', intensity: 0.95, wind: -350, rainRate: 0, floodRate: 2, lightning: true },
-          { label: 'プラズマ放電', badge: 'storm', type: 'snow', intensity: 0.85, wind: 310, rainRate: 0, floodRate: 4, lightning: true },
+          { key: 'asteroid_0', badge: '', type: 'snow', intensity: 0.35, wind: -20, rainRate: 0, floodRate: 0 },
+          { key: 'asteroid_1', badge: 'storm', type: 'sandstorm', intensity: 0.95, wind: -350, rainRate: 0, floodRate: 2, lightning: true },
+          { key: 'asteroid_2', badge: 'storm', type: 'snow', intensity: 0.85, wind: 310, rainRate: 0, floodRate: 4, lightning: true },
         ],
-        musicStyle: 'intense',
-        scaleName: 'Min Pentatonic',
-        scaleIntervals: [0, 3, 5, 7, 10],
-        bpmRange: [132, 152],
-        rootMidi: 52, // E3
+        musicStyle: 'intense', scaleName: 'Min Pentatonic', scaleIntervals: [0, 3, 5, 7, 10], bpmRange: [132, 152], rootMidi: 52,
       },
     ];
 
@@ -572,13 +776,11 @@
         this.pattern = null;
         this.pendingBiome = null;
         this.pendingSeed = 1;
-        this.unlocked = false;
       }
 
       unlockAndPlay() {
         const ctx = this.audio._ensureContext();
         if (!ctx) return;
-        this.unlocked = true;
         if (this.pendingBiome && !this.timerId) {
           this.playForBiome(this.pendingBiome, this.pendingSeed);
         }
@@ -597,15 +799,13 @@
         this.bpm = Math.round(minBpm + rng() * (maxBpm - minBpm));
         this.scaleName = biome.scaleName;
 
-        // 16ステップのメロディ・ベース・ドラムをシード値から自動作曲
         const scale = biome.scaleIntervals;
         const root = biome.rootMidi;
         const melody = new Int16Array(16);
         const bass = new Int16Array(16);
-        const drums = new Uint8Array(16); // bit 0: kick, bit 1: snare, bit 2: hat
+        const drums = new Uint8Array(16);
 
         for (let i = 0; i < 16; i++) {
-          // メロディ
           if (biome.musicStyle === 'ambient') {
             melody[i] = (i % 4 === 0 || rng() < 0.35)
               ? root + 12 + scale[(rng() * scale.length) | 0] + (rng() < 0.25 ? 12 : 0)
@@ -616,7 +816,6 @@
               : -1;
           }
 
-          // ベース
           if (biome.musicStyle === 'desert') {
             bass[i] = (i % 4 === 0 || i % 4 === 2) ? root + scale[i % 2 === 0 ? 0 : 1] : -1;
           } else if (biome.musicStyle === 'ambient') {
@@ -625,15 +824,14 @@
             bass[i] = (i % 2 === 0 || rng() < 0.3) ? root + scale[(i % 8 === 6) ? 2 : 0] : -1;
           }
 
-          // ドラム
           let d = 0;
           if (biome.musicStyle !== 'ambient') {
-            if (i % 4 === 0) d |= 1; // Kick
-            if (i % 8 === 4) d |= 2; // Snare
-            if (i % 2 === 1 || rng() < 0.35) d |= 4; // Hi-hat
+            if (i % 4 === 0) d |= 1;
+            if (i % 8 === 4) d |= 2;
+            if (i % 2 === 1 || rng() < 0.35) d |= 4;
             if (biome.musicStyle === 'desert' && (i === 3 || i === 11)) d |= 2;
           } else {
-            if (i === 0 || i === 10) d |= 4; // Soft shimmer hat
+            if (i === 0 || i === 10) d |= 4;
           }
           drums[i] = d;
         }
@@ -641,10 +839,7 @@
         this.pattern = { melody, bass, drums, style: biome.musicStyle };
 
         const ctx = this.audio.ctx;
-        if (!ctx || ctx.state === 'suspended') {
-          return; // ユーザー操作後に自動開始
-        }
-
+        if (!ctx || ctx.state === 'suspended') return;
         this._startSequencer(ctx);
       }
 
@@ -653,7 +848,6 @@
           clearInterval(this.timerId);
           this.timerId = null;
         }
-        // 旧チャンネルをスムーズにフェードアウト
         if (this.currentGain) {
           const oldGain = this.currentGain;
           const now = ctx.currentTime;
@@ -665,7 +859,6 @@
           setTimeout(() => { try { oldGain.disconnect(); } catch {} }, 850);
         }
 
-        // 新チャンネルをフェードイン
         const newGain = ctx.createGain();
         const now = ctx.currentTime;
         newGain.gain.setValueAtTime(0.0001, now);
@@ -674,7 +867,7 @@
         this.currentGain = newGain;
 
         this.step = 0;
-        const stepMs = (60 / this.bpm / 4) * 1000; // 16分音符
+        const stepMs = (60 / this.bpm / 4) * 1000;
         this.timerId = setInterval(() => this._tickStep(), stepMs);
       }
 
@@ -688,7 +881,6 @@
         const { melody, bass, drums, style } = this.pattern;
         const dur = (60 / this.bpm / 4);
 
-        // 1. メロディ音
         if (melody[s] >= 0) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
@@ -722,7 +914,6 @@
           }
         }
 
-        // 2. ベース音
         if (bass[s] >= 0) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
@@ -736,7 +927,6 @@
           osc.stop(now + bDur + 0.02);
         }
 
-        // 3. プロシージャルドラム（Kick / Snare / Noise Hat）
         const d = drums[s];
         if (d & 1) {
           const osc = ctx.createOscillator();
@@ -750,12 +940,8 @@
           osc.start(now);
           osc.stop(now + 0.14);
         }
-        if (d & 2) {
-          this._playNoiseBurst(ctx, now, 0.1, 1400, 0.16);
-        }
-        if (d & 4) {
-          this._playNoiseBurst(ctx, now, 0.04, 6500, style === 'ambient' ? 0.03 : 0.08);
-        }
+        if (d & 2) this._playNoiseBurst(ctx, now, 0.1, 1400, 0.16);
+        if (d & 4) this._playNoiseBurst(ctx, now, 0.04, 6500, style === 'ambient' ? 0.03 : 0.08);
       }
 
       _playNoiseBurst(ctx, now, duration, freq, vol) {
@@ -785,11 +971,22 @@
     }
 
     // ========================================================================
-    // DOM参照 & 補助関数
+    // DOM参照 & 言語切替関数
     // ========================================================================
     const canvas = document.getElementById('game-canvas');
+    const langButtons = document.querySelectorAll('.lang-btn');
     const hudSector = document.getElementById('hud-sector');
     const hudDanger = document.getElementById('hud-danger');
+    const lblBiome = document.getElementById('lbl-biome');
+    const lblWeather = document.getElementById('lbl-weather');
+    const lblEnv = document.getElementById('lbl-env');
+    const lblBgm = document.getElementById('lbl-bgm');
+    const lblScore = document.getElementById('lbl-score');
+    const lblCores = document.getElementById('lbl-cores');
+    const lblHp = document.getElementById('lbl-hp');
+    const lblEnergy = document.getElementById('lbl-energy');
+    const hudControls = document.getElementById('hud-controls');
+
     const hudBiome = document.getElementById('hud-biome');
     const hudWeather = document.getElementById('hud-weather');
     const hudEnv = document.getElementById('hud-env');
@@ -816,6 +1013,42 @@
       if (sector <= 9) return 'S';
       return 'X';
     }
+
+    function applyStaticLanguageUI() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.title = dict.docTitle;
+      lblBiome.textContent = dict.lblBiome;
+      lblWeather.textContent = dict.lblWeather;
+      lblEnv.textContent = dict.lblEnv;
+      lblBgm.textContent = dict.lblBgm;
+      lblScore.textContent = dict.lblScore;
+      lblCores.textContent = dict.lblCores;
+      lblHp.textContent = dict.lblHp;
+      lblEnergy.textContent = dict.lblEnergy;
+      hudControls.innerHTML = dict.controlsHtml;
+
+      langButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      applyStaticLanguageUI();
+      if (state.drone) {
+        updateHUD();
+        refreshActiveBannerText();
+      }
+    }
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLanguage(btn.dataset.lang);
+      });
+    });
 
     // ========================================================================
     // プロシージャル・テクスチャ生成
@@ -929,7 +1162,7 @@
     }
 
     // ========================================================================
-    // セルラー地形生成＆物理シミュレーション（FBMノイズ + 砂/流体/岩盤）
+    // セルラー地形生成＆物理シミュレーション
     // ========================================================================
     class CellularTerrainSim {
       constructor(terrain) {
@@ -953,7 +1186,6 @@
         const fbm = createNoise2D(seed + 1337);
         this.mat.fill(MAT_AIR);
 
-        // アーキタイプ選択（巨大空洞 / 浮遊島 / 多層迷宮 / 砂丘渓谷）
         const arch = biome.archetypes[(sectorNum + ((this.rng() * 10) | 0)) % biome.archetypes.length];
         const bedrockRatio = Math.min(0.35, Math.max(0, (sectorNum - 1) * 0.06));
 
@@ -971,24 +1203,16 @@
 
             let solid = false;
             if (arch === 'floating') {
-              // 浮遊島アーキタイプ
               const band = Math.sin((y / h) * Math.PI * 3.0) * 0.25;
               solid = (n + band > 0.14) && y > 22 && y < h - 22;
             } else if (arch === 'caverns') {
-              // 巨大地下空洞アーキタイプ
               const surf = h * 0.26 + fbm(x * 0.015, 0.5, 2) * 28;
-              if (y > surf) {
-                solid = n > -0.14;
-              }
+              if (y > surf) solid = n > -0.14;
             } else if (arch === 'labyrinth') {
-              // 多層構造の迷宮
               const strata = Math.sin(y * 0.16 + n * 2.0);
               const shaft = Math.sin(x * 0.09 + n2 * 1.5);
-              if (y > h * 0.22) {
-                solid = (strata > -0.22 && shaft > -0.45);
-              }
+              if (y > h * 0.22) solid = (strata > -0.22 && shaft > -0.45);
             } else {
-              // 砂丘渓谷（dunes）
               const ridge = h * 0.48 + fbm(x * 0.016, 1.2, 3) * 48;
               solid = y >= ridge && n2 > -0.38;
             }
@@ -1007,7 +1231,6 @@
           }
         }
 
-        // 不安定な砂ポケット（セクター進行で増加）
         const sandCount = 8 + sectorNum * 3;
         for (let p = 0; p < sandCount; p++) {
           const cx = 48 + ((this.rng() * (w - 96)) | 0);
@@ -1016,7 +1239,6 @@
           this._fillBlob(cx, cy, rad, MAT_SAND, true);
         }
 
-        // 危険流体ポケット（マグマ・酸・水）
         const fluidCount = 3 + Math.min(6, sectorNum);
         for (let p = 0; p < fluidCount; p++) {
           const cx = 60 + ((this.rng() * (w - 120)) | 0);
@@ -1025,7 +1247,6 @@
           this._fillBlob(cx, cy, rad, MAT_FLUID, false);
         }
 
-        // スタート台地とゴール台地を保証
         this.clearRectCells(4, 0, 38, Math.floor(h * 0.56));
         this._buildPad(8, Math.floor(h * 0.56), 34, MAT_ROCK);
 
@@ -1094,11 +1315,7 @@
             const idx = py * w + px;
             const m = this.mat[idx];
             if (m === MAT_AIR) continue;
-            if (m === MAT_BEDROCK) {
-              hitHard = true;
-              continue;
-            }
-            if (m === MAT_ROCK && !canBreakRock) {
+            if (m === MAT_BEDROCK || (m === MAT_ROCK && !canBreakRock)) {
               hitHard = true;
               continue;
             }
@@ -1139,9 +1356,7 @@
         const px = SW.clamp(Math.floor(wx / PIXEL_SCALE), 1, this.w - 2);
         const py = SW.clamp(Math.floor(wy / PIXEL_SCALE), 1, this.h - 2);
         const idx = py * this.w + px;
-        if (this.mat[idx] === MAT_AIR) {
-          this.mat[idx] = MAT_FLUID;
-        }
+        if (this.mat[idx] === MAT_AIR) this.mat[idx] = MAT_FLUID;
       }
 
       getMaterialAtWorld(wx, wy) {
@@ -1301,7 +1516,6 @@
         const s = this.state;
         const g = renderer.graphics;
 
-        // 目標ビーコンのパルスリング（全コア回収で解放）
         if (s.beacon) {
           const unlocked = s.coresCollected >= s.totalCores;
           const col1 = unlocked ? SW.packColor(0.2, 0.95, 0.85, 0.85) : SW.packColor(0.95, 0.4, 0.4, 0.45);
@@ -1312,14 +1526,12 @@
           }
         }
 
-        // 敵ドローンの索敵範囲リング
         for (let i = 0; i < s.enemies.length; i++) {
           const en = s.enemies[i];
           const col = en._chasing ? SW.packColor(1.0, 0.25, 0.25, 0.45) : SW.packColor(1.0, 0.6, 0.2, 0.16);
           g.strokeCircle(en.x, en.y, en._detectR, 20, 1.2, col);
         }
 
-        // 落雷予兆インジケーター
         if (s.lightningWarningTimer > 0) {
           const lx = s.lightningTargetX;
           const alpha = 0.4 + 0.5 * Math.abs(Math.sin(s.elapsed * 18));
@@ -1327,7 +1539,6 @@
           g.strokeCircle(lx, s.lightningTargetY, 26, 20, 3, SW.packColor(1.0, 0.85, 0.2, alpha));
         }
 
-        // 掘削レーザー / 設置ビーム
         if (s.beamActive && s.drone && s.drone.active) {
           const col = s.beamMode === 'build'
             ? SW.packColor(0.3, 0.9, 1.0, 0.85)
@@ -1339,7 +1550,7 @@
     }
 
     // ========================================================================
-    // ゲーム初期化とメインループ
+    // ゲーム初期化
     // ========================================================================
     const game = new SW.Game(canvas, {
       autoResize: true,
@@ -1353,7 +1564,6 @@
 
     const bgm = new ProceduralBGM(game.audio);
 
-    // ユーザー操作でWeb Audio APIをアンロック
     const unlockAudio = () => {
       bgm.unlockAndPlay();
       window.removeEventListener('keydown', unlockAudio);
@@ -1382,6 +1592,7 @@
       bombCooldown: 0,
       gameOver: false,
       sectorClear: false,
+      bannerData: null, // 言語切替時に再描画できるよう保持
       beamActive: false,
       beamMode: 'dig',
       beamX: 0,
@@ -1416,7 +1627,6 @@
       const seed = (state.sector * 48271 + 12345) >>> 0;
       const rng = SW.createRNG(seed);
 
-      // 前回と異なるバイオームを抽選
       let nextBiomeIdx = (rng() * BIOMES.length) | 0;
       if (nextBiomeIdx === state.biomeIdx) {
         nextBiomeIdx = (nextBiomeIdx + 1 + ((rng() * (BIOMES.length - 1)) | 0)) % BIOMES.length;
@@ -1425,7 +1635,6 @@
       const biome = BIOMES[nextBiomeIdx];
       state.biome = biome;
 
-      // 難易度スケーリング
       state.totalCores = Math.min(8, 3 + Math.floor((state.sector - 1) * 0.8));
       state.timeLeft = Math.max(65, 92 + state.totalCores * 6 - state.sector * 3);
       state.hp = 100;
@@ -1438,16 +1647,15 @@
       state.bombCooldown = 0;
       state.gameOver = false;
       state.sectorClear = false;
+      state.bannerData = null;
       state.cores = [];
       state.enemies = [];
       state.bombs = [];
       overlayBanner.classList.remove('active');
 
-      // ポストプロセス調整
       game.postProcessor.bloomThreshold = biome.bloomThresh;
       game.postProcessor.bloomIntensity = biome.bloomInt;
 
-      // プロシージャルBGM切替
       bgm.playForBiome(biome, seed);
 
       const newScene = new SW.Scene2D({
@@ -1460,20 +1668,17 @@
         },
       });
 
-      // 1. パララックス背景（バイオームカラー）
       const parallax = new SW.ParallaxBackground2D();
       parallax.addLayer(createSkyTexture(biome), { scrollFactorX: 0.05, scrollFactorY: 0.05, scaleX: 2, scaleY: 2 });
       parallax.addLayer(createMountainTexture(biome.mtnFar, 65, seed % 200), { scrollFactorX: 0.22, scrollFactorY: 0.15, offsetY: 430 });
       parallax.addLayer(createMountainTexture(biome.mtnNear, 45, (seed + 170) % 200), { scrollFactorX: 0.42, scrollFactorY: 0.25, offsetY: 500 });
       newScene.add(parallax);
 
-      // 2. プロシージャル地形（FBM + セルシミュレーション）
       terrain = new SW.DestructibleTerrain2D(0, 0, WORLD_W, WORLD_H, PIXEL_SCALE);
       cellSim = new CellularTerrainSim(terrain);
       cellSim.generateSector(state.sector, biome, seed);
       newScene.add(terrain);
 
-      // 3. ドローン（プレイヤー）
       const drone = new SW.Entity2D(createDroneTexture(), 34, 22);
       drone.x = 96;
       drone.y = 320;
@@ -1489,7 +1694,6 @@
       droneTrail.endColor = [biome.lightColor[0] * 0.3, biome.lightColor[1] * 0.3, biome.lightColor[2] * 0.5, 0.0];
       newScene.add(droneTrail);
 
-      // 4. 目標地点（脱出ビーコン）
       const beacon = new SW.Entity2D(createBeaconTexture(), 44, 36);
       beacon.x = WORLD_W - 88;
       beacon.y = Math.floor(GRID_H * 0.48) * PIXEL_SCALE - 18;
@@ -1498,7 +1702,6 @@
       newScene.add(beacon);
       state.beacon = beacon;
 
-      // 5. エネルギーコア（周囲を空洞化して到達可能性を保証）
       const coreTex = createCoreTexture();
       const span = (WORLD_W - 440) / state.totalCores;
       for (let i = 0; i < state.totalCores; i++) {
@@ -1513,7 +1716,6 @@
         state.cores.push(core);
       }
 
-      // 6. 敵パトロールドローン（セクターに応じて数・速度・索敵範囲が増加）
       const enemyCount = Math.min(5, 1 + Math.floor(state.sector * 0.75));
       const enemyTex = createEnemyDroneTexture();
       for (let i = 0; i < enemyCount; i++) {
@@ -1533,7 +1735,6 @@
       }
       cellSim.syncToTerrain();
 
-      // 7. バイオーム流体（Water2D）
       const initWaterH = biome.id === 'abyss' ? 115 : 48;
       water = new SW.Water2D(0, WORLD_H - initWaterH, WORLD_W, initWaterH, {
         segments: 120,
@@ -1548,14 +1749,12 @@
       });
       newScene.add(water);
 
-      // 8. 天候システム（Weather2D）
       const initWeather = biome.weatherCycle[0];
       weather = new SW.Weather2D(550);
       weather.groundY = water.y;
       weather.setWeather(initWeather.type, initWeather.intensity, initWeather.wind);
       newScene.add(weather);
 
-      // 9. パーティクル
       debrisParticles = new SW.Particles2D(1024);
       debrisParticles.blendMode = SW.BlendMode.NORMAL;
       debrisParticles.gravityY = 480 * biome.gravityMul;
@@ -1578,7 +1777,6 @@
       sparkParticles.endColor = [0.1, 0.2, 0.8, 0.0];
       newScene.add(sparkParticles);
 
-      // 10. 動的ライティング
       droneLight = new SW.PointLight2D(drone.x, drone.y, 310, biome.lightColor[0], biome.lightColor[1], biome.lightColor[2], 1.2);
       beaconLight = new SW.PointLight2D(beacon.x, beacon.y, 260, 0.2, 1.0, 0.85, 1.35);
       flashLight = new SW.PointLight2D(0, 0, 900, 0.85, 0.95, 1.0, 0.0);
@@ -1598,10 +1796,11 @@
       game.renderer.setAmbientLight(biome.ambient[0], biome.ambient[1], biome.ambient[2], 1.0);
       game.replaceScene(newScene);
       scene = newScene;
+      updateHUD();
     }
 
     // ========================================================================
-    // 衝突・ダメージ
+    // 衝突・ダメージ・バナー
     // ========================================================================
     function resolveDroneTerrainCollision(drone) {
       const r = 12;
@@ -1625,13 +1824,13 @@
         }
       }
       if (hitSpeed > 260) {
-        damageDrone((hitSpeed - 260) * 0.04);
+        damageDrone((hitSpeed - 260) * 0.04, 'hull');
       }
       drone.x = SW.clamp(drone.x, 18, WORLD_W - 18);
       drone.y = SW.clamp(drone.y, 18, WORLD_H - 18);
     }
 
-    function damageDrone(amount, reason = '機体が大破しました。') {
+    function damageDrone(amount, reasonKey = 'hull') {
       if (state.gameOver || state.sectorClear) return;
       state.hp = Math.max(0, state.hp - amount);
       if (state.hp <= 0) {
@@ -1639,18 +1838,79 @@
         game.audio.playSynth('explosion', state.drone.x, state.drone.y, 0.5);
         scene.camera.shake2D(16, 0.45);
         sparkParticles.burst(40, state.drone.x, state.drone.y);
-        showBanner('MISSION FAILED', `セクター ${state.sector} (${state.biome.name})\n${reason}\n最終スコア: ${Math.floor(state.score)}`, 'セクター1からリトライ', () => {
-          buildSector(1, true);
-        });
+        state.bannerData = {
+          type: 'fail',
+          reasonKey,
+          score: Math.floor(state.score),
+        };
+        refreshActiveBannerText();
+        overlayBanner.classList.add('active');
       }
     }
 
-    function showBanner(title, desc, btnLabel, onClick) {
-      bannerTitle.textContent = title;
-      bannerDesc.textContent = desc;
-      bannerBtn.textContent = btnLabel;
-      bannerBtn.onclick = onClick;
-      overlayBanner.classList.add('active');
+    function refreshActiveBannerText() {
+      const b = state.bannerData;
+      if (!b) return;
+      const dict = t();
+      const biomeName = dict.biomes[state.biome.id];
+      if (b.type === 'clear') {
+        bannerTitle.textContent = dict.clearTitle(state.sector);
+        bannerDesc.textContent = dict.clearDesc(biomeName, b.bonus, b.score);
+        bannerBtn.textContent = dict.clearBtn(state.sector + 1);
+        bannerBtn.onclick = () => buildSector(state.sector + 1, false);
+      } else {
+        let reasonText = dict.reasonHull;
+        if (b.reasonKey === 'timeout') reasonText = dict.reasonTimeout;
+        else if (b.reasonKey === 'fluid') reasonText = dict.reasonFluid(dict.fluids[state.biome.id]);
+        else if (b.reasonKey === 'lightning') reasonText = dict.reasonLightning;
+        else if (b.reasonKey === 'enemy') reasonText = dict.reasonEnemy;
+
+        bannerTitle.textContent = dict.failTitle;
+        bannerDesc.textContent = dict.failDesc(state.sector, biomeName, reasonText, b.score);
+        bannerBtn.textContent = dict.failBtn;
+        bannerBtn.onclick = () => buildSector(1, true);
+      }
+    }
+
+    function updateHUD() {
+      const dict = t();
+      const biome = state.biome;
+      const cycle = biome.weatherCycle;
+      const phase = cycle[state.weatherIdx % cycle.length];
+
+      hudSector.textContent = `SECTOR ${state.sector}`;
+      hudDanger.textContent = dict.dangerLabel(getDangerRank(state.sector));
+
+      hudBiome.textContent = dict.biomes[biome.id];
+      hudBiome.style.background = biome.badgeBg;
+      hudBiome.style.color = biome.badgeColor;
+      hudBiome.style.borderColor = biome.badgeColor;
+
+      hudWeather.textContent = dict.weathers[phase.key];
+      hudWeather.className = 'weather-badge' + (phase.badge ? ' ' + phase.badge : '');
+
+      const windKnots = Math.round(Math.abs(phase.wind) * 0.1);
+      const waterPct = Math.round(((WORLD_H - water.y) / (WORLD_H * 0.68)) * 100);
+      hudEnv.textContent = dict.envFormat(phase.wind >= 0 ? '→' : '←', windKnots, waterPct, biome.gravityMul.toFixed(1));
+      hudBgm.textContent = `${bgm.scaleName} / ${bgm.bpm} BPM`;
+
+      const tInt = Math.ceil(state.timeLeft);
+      hudScore.textContent = `${Math.floor(state.score).toLocaleString()} / ${tInt}s`;
+      hudScore.style.color = tInt <= 15 ? '#f87171' : '#ffffff';
+
+      hudCores.textContent = `${state.coresCollected} / ${state.totalCores}`;
+      hudCores.style.color = state.coresCollected >= state.totalCores ? '#4ade80' : '#fcd34d';
+
+      const hpInt = Math.ceil(state.hp);
+      hudHpText.textContent = `${hpInt}%`;
+      hudHpBar.style.width = `${hpInt}%`;
+      hudHpBar.style.background = hpInt > 35
+        ? 'linear-gradient(90deg, #22c55e, #4ade80)'
+        : 'linear-gradient(90deg, #ef4444, #f87171)';
+
+      const enInt = Math.floor(state.energy);
+      hudEnText.textContent = `${enInt}%`;
+      hudEnBar.style.width = `${enInt}%`;
     }
 
     // ========================================================================
@@ -1676,15 +1936,13 @@
       const cycle = biome.weatherCycle;
       const phase = cycle[state.weatherIdx % cycle.length];
 
-      // 制限時間カウントダウン
       state.timeLeft -= dt;
       if (state.timeLeft <= 0) {
         state.timeLeft = 0;
-        damageDrone(999, '制限時間を超過し、嵐に飲み込まれました。');
+        damageDrone(999, 'timeout');
         return;
       }
 
-      // 1. バイオーム連動天候サイクル
       state.weatherTimer -= dt;
       if (state.weatherTimer <= 0) {
         state.weatherIdx = (state.weatherIdx + 1) % cycle.length;
@@ -1693,7 +1951,6 @@
         weather.setWeather(np.type, np.intensity, np.wind);
       }
 
-      // 環境光シフト
       const ambScale = phase.lightning ? 0.68 : (phase.badge ? 0.84 : 1.0);
       game.renderer.setAmbientLight(
         SW.lerp(game.renderer.ambientLight[0], biome.ambient[0] * ambScale, dt * 1.5),
@@ -1702,7 +1959,6 @@
         1.0
       );
 
-      // 流体水位変動
       const extraRise = cellSim.fluidCellCount > 550 ? 1.5 : 0;
       const newWaterY = SW.clamp(water.y - (phase.floodRate + extraRise) * dt, WORLD_H * 0.32, WORLD_H - 36);
       water.y = newWaterY;
@@ -1717,7 +1973,6 @@
         }
       }
 
-      // 落雷 / プラズマ放電イベント
       if (phase.lightning) {
         if (state.lightningWarningTimer > 0) {
           state.lightningWarningTimer -= dt;
@@ -1740,7 +1995,7 @@
             sparkParticles.burst(30, state.lightningTargetX, state.lightningTargetY);
 
             if (Math.hypot(drone.x - state.lightningTargetX, drone.y - state.lightningTargetY) < 75) {
-              damageDrone(26 + state.sector * 2, '落雷・放電に直撃しました。');
+              damageDrone(26 + state.sector * 2, 'lightning');
             }
           }
         } else {
@@ -1764,7 +2019,6 @@
         flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5.0);
       }
 
-      // 2. ドローン移動
       let ix = 0, iy = 0;
       if (inp.isKeyDown('KeyA') || inp.isKeyDown('ArrowLeft')) ix -= 1;
       if (inp.isKeyDown('KeyD') || inp.isKeyDown('ArrowRight')) ix += 1;
@@ -1783,11 +2037,10 @@
       drone.vy *= Math.pow(0.24, dt);
       drone.rotation = SW.lerp(drone.rotation, SW.clamp(drone.vx * 0.0014, -0.35, 0.35), dt * 10);
 
-      // 流体ダメージ（水・マグマ・酸・プラズマ）
       const inWaterBody = drone.y > water.y + 8;
       const inFluidCell = cellSim.getMaterialAtWorld(drone.x, drone.y) === MAT_FLUID;
       if (inWaterBody || inFluidCell) {
-        damageDrone(biome.fluidDamage * dt, `${biome.fluidName}に沈みました。`);
+        damageDrone(biome.fluidDamage * dt, 'fluid');
         if (inWaterBody && Math.random() < 0.15) water.splash(drone.x, -45, 16);
       }
 
@@ -1796,7 +2049,6 @@
       droneLight.setPosition(drone.x, drone.y);
       game.audio.setListener(drone.x, drone.y, drone.vx, drone.vy);
 
-      // 3. マウス地形干渉（左クリック掘削 / 右クリック or E ブロック設置）
       const mx = inp.mouseWorld.x;
       const my = inp.mouseWorld.y;
       const distMouse = Math.hypot(mx - drone.x, my - drone.y);
@@ -1839,7 +2091,6 @@
       state.energy = Math.min(100, state.energy + regenRate * dt);
       if (state.bombCooldown > 0) state.bombCooldown -= dt;
 
-      // 4. Spaceボム投下
       const bombCost = Math.min(35, 24 + state.sector);
       if (inp.isKeyJustPressed('Space') && state.energy >= bombCost && state.bombCooldown <= 0) {
         state.energy -= bombCost;
@@ -1869,7 +2120,6 @@
           game.audio.playSynth('explosion', b.x, b.y, 0.4);
           state.score += 30;
 
-          // ボムで敵ドローン撃破
           for (let j = state.enemies.length - 1; j >= 0; j--) {
             const en = state.enemies[j];
             if (Math.hypot(en.x - b.x, en.y - b.y) < 75) {
@@ -1885,7 +2135,6 @@
         }
       }
 
-      // 5. 敵パトロールドローン更新
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const en = state.enemies[i];
         const dx = drone.x - en.x;
@@ -1909,14 +2158,12 @@
         en.y = SW.clamp(en.y, 30, WORLD_H - 40);
 
         if (dist < 24) {
-          damageDrone((20 + state.sector * 3) * dt, '敵ドローンに撃破されました。');
+          damageDrone((20 + state.sector * 3) * dt, 'enemy');
         }
       }
 
-      // 6. セルラー物理ステップ
       cellSim.step(phase.wind);
 
-      // 7. コア回収
       for (let i = state.cores.length - 1; i >= 0; i--) {
         const c = state.cores[i];
         c.rotation += dt * 2.2;
@@ -1932,56 +2179,25 @@
         }
       }
 
-      // 8. 目標地点到達判定（全コア回収で解放）
       if (state.coresCollected >= state.totalCores && Math.hypot(drone.x - state.beacon.x, drone.y - state.beacon.y) < 38) {
         state.sectorClear = true;
         const bonus = Math.floor(state.hp * 5 + state.timeLeft * 10);
         state.score += 500 + bonus;
         game.audio.playSynth('coin', state.beacon.x, state.beacon.y, 0.5);
-        showBanner(
-          `SECTOR ${state.sector} CLEAR!`,
-          `${biome.name} を踏破しました！\nクリアボーナス: +${500 + bonus} pts\n現在スコア: ${Math.floor(state.score)}\n\n次セクターでは世界観・地形・BGMが一変します。`,
-          `セクター ${state.sector + 1} へワープ`,
-          () => buildSector(state.sector + 1, false)
-        );
+        state.bannerData = {
+          type: 'clear',
+          bonus,
+          score: Math.floor(state.score),
+        };
+        refreshActiveBannerText();
+        overlayBanner.classList.add('active');
       }
 
-      // 9. 左上HUD更新
-      hudSector.textContent = `SECTOR ${state.sector}`;
-      hudDanger.textContent = `危険度 ${getDangerRank(state.sector)}`;
-      hudBiome.textContent = biome.name;
-      hudBiome.style.background = biome.badgeBg;
-      hudBiome.style.color = biome.badgeColor;
-      hudBiome.style.borderColor = biome.badgeColor;
-
-      hudWeather.textContent = phase.label;
-      hudWeather.className = 'weather-badge' + (phase.badge ? ' ' + phase.badge : '');
-
-      const windKnots = Math.round(Math.abs(phase.wind) * 0.1);
-      const waterPct = Math.round(((WORLD_H - water.y) / (WORLD_H * 0.68)) * 100);
-      hudEnv.textContent = `${phase.wind >= 0 ? '→' : '←'}${windKnots}m/s / 水位${waterPct}% / ${biome.gravityMul.toFixed(1)}G`;
-      hudBgm.textContent = `${bgm.scaleName} / ${bgm.bpm} BPM`;
-
-      const tInt = Math.ceil(state.timeLeft);
-      hudScore.textContent = `${Math.floor(state.score).toLocaleString()} / ${tInt}s`;
-      hudScore.style.color = tInt <= 15 ? '#f87171' : '#ffffff';
-
-      hudCores.textContent = `${state.coresCollected} / ${state.totalCores}`;
-      hudCores.style.color = state.coresCollected >= state.totalCores ? '#4ade80' : '#fcd34d';
-
-      const hpInt = Math.ceil(state.hp);
-      hudHpText.textContent = `${hpInt}%`;
-      hudHpBar.style.width = `${hpInt}%`;
-      hudHpBar.style.background = hpInt > 35
-        ? 'linear-gradient(90deg, #22c55e, #4ade80)'
-        : 'linear-gradient(90deg, #ef4444, #f87171)';
-
-      const enInt = Math.floor(state.energy);
-      hudEnText.textContent = `${enInt}%`;
-      hudEnBar.style.width = `${enInt}%`;
+      updateHUD();
     }
 
     // 起動
+    applyStaticLanguageUI();
     buildSector(1, true);
     game.start();
   </script>
