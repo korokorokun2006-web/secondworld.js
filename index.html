@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>STORM DIGGER ∞</title>
   <style>
     * {
@@ -11,11 +11,14 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: #060912;
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", system-ui, sans-serif;
       color: #e8f1ff;
@@ -24,27 +27,28 @@
       display: block;
       width: 100vw;
       height: 100vh;
+      touch-action: none;
       cursor: crosshair;
     }
 
     /* 画面右上：コンパクト言語切替バー */
     #lang-switcher {
       position: fixed;
-      top: 12px;
-      right: 12px;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
       z-index: 40;
       display: flex;
-      gap: 4px;
-      padding: 4px;
-      background: rgba(8, 13, 24, 0.82);
+      gap: 3px;
+      padding: 3px;
+      background: rgba(8, 13, 24, 0.84);
       border: 1px solid rgba(96, 185, 255, 0.35);
       border-radius: 7px;
       backdrop-filter: blur(6px);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
     .lang-btn {
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: clamp(3px, 0.8vw, 5px) clamp(6px, 1.4vw, 9px);
+      font-size: clamp(10px, 2.1vw, 11px);
       font-weight: 700;
       color: #94a3b8;
       background: transparent;
@@ -63,37 +67,38 @@
       border-color: #7dd3fc;
     }
 
-    /* 画面左上：シンプルで情報密度の高いHUD */
+    /* 画面左上：レスポンシブHUD (clamp活用) */
     #hud-top-left {
       position: fixed;
-      top: 12px;
-      left: 12px;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
       z-index: 20;
-      width: 310px;
-      padding: 10px 12px;
+      width: clamp(230px, 34vw, 310px);
+      padding: clamp(7px, 1.4vw, 10px) clamp(9px, 1.6vw, 12px);
       background: rgba(8, 13, 24, 0.80);
       border: 1px solid rgba(96, 185, 255, 0.35);
       border-radius: 8px;
       backdrop-filter: blur(6px);
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
       pointer-events: none;
-      font-size: 12px;
-      line-height: 1.48;
+      font-size: clamp(10.5px, 1.9vw, 12px);
+      line-height: 1.42;
     }
     .hud-title {
-      font-size: 13px;
+      font-size: clamp(11px, 2.2vw, 13px);
       font-weight: 700;
       color: #6ee7ff;
       letter-spacing: 0.04em;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
     .danger-pill {
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: clamp(9px, 1.8vw, 10px);
       font-weight: 800;
       background: rgba(239, 68, 68, 0.25);
       color: #fca5a5;
@@ -103,32 +108,34 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       gap: 6px;
     }
     .hud-label {
       color: #93acc9;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .hud-val {
       font-weight: 700;
       color: #ffffff;
       text-align: right;
+      white-space: nowrap;
+    }
+    .biome-badge, .weather-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: clamp(9.5px, 1.9vw, 11px);
+      font-weight: 700;
+      white-space: nowrap;
     }
     .biome-badge {
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
       background: rgba(16, 185, 129, 0.2);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.45);
     }
     .weather-badge {
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
       background: rgba(56, 189, 248, 0.2);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -149,17 +156,21 @@
       border-color: rgba(239, 68, 68, 0.6);
     }
     .bgm-tag {
-      font-size: 10.5px;
+      font-size: clamp(9.5px, 1.8vw, 10.5px);
       color: #c4b5fd;
       font-weight: 600;
+      white-space: nowrap;
+    }
+    .hud-bars-grid {
+      display: block;
     }
     .bar-wrap {
       width: 100%;
-      height: 7px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.12);
       border-radius: 4px;
       overflow: hidden;
-      margin: 2px 0 5px 0;
+      margin: 2px 0 4px 0;
     }
     .bar-fill {
       height: 100%;
@@ -173,12 +184,12 @@
     .hud-divider {
       height: 1px;
       background: rgba(148, 163, 184, 0.22);
-      margin: 6px 0;
+      margin: 5px 0;
     }
     .hud-controls {
       font-size: 10.8px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.48;
     }
     .hud-controls kbd {
       display: inline-block;
@@ -191,6 +202,113 @@
       color: #f8fafc;
     }
 
+    /* スマホ・狭い画面向けコンパクトHUD（2段組・操作エリア確保） */
+    @media (max-width: 720px), (pointer: coarse) {
+      #hud-top-left {
+        width: min(calc(100vw - 155px), 270px);
+        padding: 6px 8px;
+      }
+      .hud-bars-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .hud-env-row,
+      .hud-bgm-row,
+      .hud-controls-divider,
+      #hud-controls {
+        display: none;
+      }
+    }
+
+    /* タッチ端末専用「2Dハイブリッド操作」UI（PCでは非表示） */
+    #touch-controls {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+    @media (pointer: coarse) {
+      #touch-controls {
+        display: block;
+      }
+    }
+
+    /* 左下：バーチャルアナログスティック */
+    #touch-stick-zone {
+      position: fixed;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #touch-stick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(125, 211, 252, 0.9), rgba(14, 165, 233, 0.72));
+      border: 2px solid rgba(224, 242, 254, 0.85);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    /* 右下：モード切替（掘削/建築） & 衝撃ボムボタン（48px以上） */
+    #touch-actions {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .touch-btn {
+      min-width: 72px;
+      min-height: 58px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(148, 163, 184, 0.55);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      cursor: pointer;
+    }
+    .touch-btn.mode-dig {
+      border-color: rgba(251, 146, 60, 0.85);
+      background: rgba(124, 45, 18, 0.58);
+      color: #fed7aa;
+    }
+    .touch-btn.mode-build {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(12, 74, 110, 0.62);
+      color: #bae6fd;
+    }
+    .touch-btn.bomb-btn {
+      border-color: rgba(248, 113, 113, 0.85);
+      background: rgba(127, 29, 29, 0.62);
+      color: #fecaca;
+    }
+    .touch-btn:active {
+      transform: scale(0.94);
+    }
+
     /* 中央オーバーレイ（ゲームオーバー / ステージクリア） */
     #overlay-banner {
       position: fixed;
@@ -199,6 +317,7 @@
       display: none;
       align-items: center;
       justify-content: center;
+      padding: 16px;
       background: rgba(4, 8, 16, 0.65);
       backdrop-filter: blur(5px);
     }
@@ -207,26 +326,28 @@
     }
     .banner-card {
       text-align: center;
-      padding: 28px 36px;
+      padding: clamp(20px, 4vw, 28px) clamp(22px, 5vw, 36px);
       background: rgba(12, 19, 34, 0.94);
       border: 1px solid rgba(103, 232, 249, 0.45);
       border-radius: 12px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
       max-width: 460px;
+      width: 100%;
     }
     .banner-card h2 {
-      font-size: 24px;
+      font-size: clamp(20px, 4vw, 24px);
       margin-bottom: 10px;
       color: #67e8f9;
     }
     .banner-card p {
-      font-size: 14px;
+      font-size: clamp(12.5px, 2.6vw, 14px);
       color: #cbd5e1;
       margin-bottom: 18px;
       line-height: 1.65;
       white-space: pre-line;
     }
     .banner-btn {
+      min-height: 48px;
       padding: 10px 24px;
       font-size: 14px;
       font-weight: 700;
@@ -252,6 +373,7 @@
     <button class="lang-btn" data-lang="zh">ZH</button>
   </div>
 
+  <!-- 左上：レスポンシブHUD -->
   <div id="hud-top-left">
     <div class="hud-title">
       <span>STORM DIGGER ∞</span>
@@ -268,11 +390,11 @@
       <span id="lbl-weather" class="hud-label">現在の天候</span>
       <span id="hud-weather" class="weather-badge"></span>
     </div>
-    <div class="hud-row">
+    <div class="hud-row hud-env-row">
       <span id="lbl-env" class="hud-label">環境 (風/水位/重力)</span>
       <span id="hud-env" class="hud-val"></span>
     </div>
-    <div class="hud-row">
+    <div class="hud-row hud-bgm-row">
       <span id="lbl-bgm" class="hud-label">BGM (自動作曲)</span>
       <span id="hud-bgm" class="bgm-tag"></span>
     </div>
@@ -285,19 +407,37 @@
       <span id="lbl-cores" class="hud-label">コア回収 (必須)</span>
       <span id="hud-cores" class="hud-val"></span>
     </div>
-    <div class="hud-row" style="margin-top:3px;">
-      <span id="lbl-hp" class="hud-label">機体耐久 (HP)</span>
-      <span id="hud-hp-text" class="hud-val">100%</span>
-    </div>
-    <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill"></div></div>
-    <div class="hud-row">
-      <span id="lbl-energy" class="hud-label">エネルギー</span>
-      <span id="hud-en-text" class="hud-val">100%</span>
-    </div>
-    <div class="bar-wrap"><div id="hud-en-bar" class="bar-fill energy"></div></div>
 
-    <div class="hud-divider"></div>
+    <div class="hud-bars-grid">
+      <div>
+        <div class="hud-row" style="margin-top:2px;">
+          <span id="lbl-hp" class="hud-label">HP</span>
+          <span id="hud-hp-text" class="hud-val">100%</span>
+        </div>
+        <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill"></div></div>
+      </div>
+      <div>
+        <div class="hud-row" style="margin-top:2px;">
+          <span id="lbl-energy" class="hud-label">EN</span>
+          <span id="hud-en-text" class="hud-val">100%</span>
+        </div>
+        <div class="bar-wrap"><div id="hud-en-bar" class="bar-fill energy"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-divider hud-controls-divider"></div>
     <div id="hud-controls" class="hud-controls"></div>
+  </div>
+
+  <!-- タッチ端末専用：2Dハイブリッド操作UI -->
+  <div id="touch-controls">
+    <div id="touch-stick-zone">
+      <div id="touch-stick-knob"></div>
+    </div>
+    <div id="touch-actions">
+      <button id="btn-touch-mode" class="touch-btn mode-dig" type="button">DIG</button>
+      <button id="btn-touch-bomb" class="touch-btn bomb-btn" type="button">BOMB</button>
+    </div>
   </div>
 
   <div id="overlay-banner">
@@ -312,7 +452,7 @@
     import SW from './secondworld.js';
 
     // ========================================================================
-    // 多言語辞書 (I18N) - キーを追加するだけで新言語へ容易に拡張可能
+    // 多言語辞書 (I18N)
     // ========================================================================
     const I18N = {
       ja: {
@@ -326,6 +466,9 @@
         lblCores: 'コア回収 (必須)',
         lblHp: '機体耐久 (HP)',
         lblEnergy: 'エネルギー',
+        touchDig: '⛏ 掘削\nDIG',
+        touchBuild: '🧱 建築\nBUILD',
+        touchBomb: '💣 ボム\nBOMB',
         envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 水位${waterPct}% / ${grav}G`,
         controlsHtml:
           '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動・上昇</div>' +
@@ -347,20 +490,12 @@
         reasonLightning: '落雷・放電に直撃しました。',
         reasonEnemy: '敵ドローンに撃破されました。',
         biomes: {
-          desert: '砂漠の嵐',
-          abyss: '深海の海底遺跡',
-          volcano: 'マグマ火山帯',
-          cryo: '氷結のクリスタル洞窟',
-          acid: '酸の雨が降る毒沼',
-          asteroid: '低重力小惑星帯',
+          desert: '砂漠の嵐', abyss: '深海の海底遺跡', volcano: 'マグマ火山帯',
+          cryo: '氷結のクリスタル洞窟', acid: '酸の雨が降る毒沼', asteroid: '低重力小惑星帯',
         },
         fluids: {
-          desert: 'オアシス水',
-          abyss: '深海水',
-          volcano: 'マグマ',
-          cryo: '極低温水',
-          acid: '強酸沼',
-          asteroid: 'プラズマ液',
+          desert: 'オアシス水', abyss: '深海水', volcano: 'マグマ',
+          cryo: '極低温水', acid: '強酸沼', asteroid: 'プラズマ液',
         },
         weathers: {
           desert_0: '熱風・砂塵', desert_1: '大砂嵐', desert_2: '乾いた雷嵐',
@@ -380,8 +515,11 @@
         lblBgm: 'BGM (Procedural)',
         lblScore: 'Score / Time Left',
         lblCores: 'Cores (Required)',
-        lblHp: 'Hull Integrity (HP)',
+        lblHp: 'Hull (HP)',
         lblEnergy: 'Energy',
+        touchDig: '⛏ DIG',
+        touchBuild: '🧱 BUILD',
+        touchBomb: '💣 BOMB',
         envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / Lvl ${waterPct}% / ${grav}G`,
         controlsHtml:
           '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move & Thrust</div>' +
@@ -403,20 +541,12 @@
         reasonLightning: 'Struck directly by lightning discharge.',
         reasonEnemy: 'Destroyed by patrol drone.',
         biomes: {
-          desert: 'Desert Storm',
-          abyss: 'Abyssal Ruins',
-          volcano: 'Magma Caldera',
-          cryo: 'Cryo Crystal Cavern',
-          acid: 'Acidic Toxic Swamp',
-          asteroid: 'Low-G Asteroid Belt',
+          desert: 'Desert Storm', abyss: 'Abyssal Ruins', volcano: 'Magma Caldera',
+          cryo: 'Cryo Crystal Cavern', acid: 'Acidic Toxic Swamp', asteroid: 'Low-G Asteroid Belt',
         },
         fluids: {
-          desert: 'Oasis Water',
-          abyss: 'Abyssal Water',
-          volcano: 'Molten Magma',
-          cryo: 'Cryo Water',
-          acid: 'Corrosive Acid',
-          asteroid: 'Plasma Fluid',
+          desert: 'Oasis Water', abyss: 'Abyssal Water', volcano: 'Molten Magma',
+          cryo: 'Cryo Water', acid: 'Corrosive Acid', asteroid: 'Plasma Fluid',
         },
         weathers: {
           desert_0: 'Hot Gusts', desert_1: 'Severe Sandstorm', desert_2: 'Dry Lightning',
@@ -436,8 +566,11 @@
         lblBgm: 'BGM (자동 작곡)',
         lblScore: '점수 / 남은 시간',
         lblCores: '코어 회수 (필수)',
-        lblHp: '기체 내구도 (HP)',
+        lblHp: '기체 내구도',
         lblEnergy: '에너지',
+        touchDig: '⛏ 굴착\nDIG',
+        touchBuild: '🧱 건축\nBUILD',
+        touchBomb: '💣 폭탄\nBOMB',
         envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 수위${waterPct}% / ${grav}G`,
         controlsHtml:
           '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 이동 및 상승</div>' +
@@ -459,20 +592,12 @@
         reasonLightning: '낙뢰·방전에 직격당했습니다.',
         reasonEnemy: '적 순찰 드론에게 격파되었습니다.',
         biomes: {
-          desert: '사막의 폭풍',
-          abyss: '심해의 해저 유적',
-          volcano: '마그마 화산 지대',
-          cryo: '빙결 크리스탈 동굴',
-          acid: '산성비가 내리는 독늪',
-          asteroid: '저중력 소행성대',
+          desert: '사막의 폭풍', abyss: '심해의 해저 유적', volcano: '마그마 화산 지대',
+          cryo: '빙결 크리스탈 동굴', acid: '산성비가 내리는 독늪', asteroid: '저중력 소행성대',
         },
         fluids: {
-          desert: '오아시스 물',
-          abyss: '심해수',
-          volcano: '마그마',
-          cryo: '극저온수',
-          acid: '강산 늪',
-          asteroid: '플라즈마 액체',
+          desert: '오아시스 물', abyss: '심해수', volcano: '마그마',
+          cryo: '극저온수', acid: '강산 늪', asteroid: '플라즈마 액체',
         },
         weathers: {
           desert_0: '열풍·모래먼지', desert_1: '대규모 모래폭풍', desert_2: '마른 뇌우',
@@ -492,8 +617,11 @@
         lblBgm: 'BGM (自动作曲)',
         lblScore: '分数 / 剩余时间',
         lblCores: '核心收集 (必需)',
-        lblHp: '机体耐久 (HP)',
+        lblHp: '机体耐久',
         lblEnergy: '能量',
+        touchDig: '⛏ 挖掘\nDIG',
+        touchBuild: '🧱 建造\nBUILD',
+        touchBomb: '💣 炸弹\nBOMB',
         envFormat: (dir, wind, waterPct, grav) => `${dir}${wind}m/s / 水位${waterPct}% / ${grav}G`,
         controlsHtml:
           '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移动与爬升</div>' +
@@ -515,20 +643,12 @@
         reasonLightning: '遭到雷击或电浆放电直击。',
         reasonEnemy: '被敌方巡逻无人机击毁。',
         biomes: {
-          desert: '沙漠风暴',
-          abyss: '深海海底遗迹',
-          volcano: '岩浆火山带',
-          cryo: '冰结水晶洞窟',
-          acid: '酸雨毒沼',
-          asteroid: '低重力小行星带',
+          desert: '沙漠风暴', abyss: '深海海底遗迹', volcano: '岩浆火山带',
+          cryo: '冰结水晶洞窟', acid: '酸雨毒沼', asteroid: '低重力小行星带',
         },
         fluids: {
-          desert: '绿洲之水',
-          abyss: '深海水',
-          volcano: '炽热岩浆',
-          cryo: '极寒冰水',
-          acid: '强酸沼泽',
-          asteroid: '等离子液',
+          desert: '绿洲之水', abyss: '深海水', volcano: '炽热岩浆',
+          cryo: '极寒冰水', acid: '强酸沼泽', asteroid: '等离子液',
         },
         weathers: {
           desert_0: '热风扬沙', desert_1: '特大沙尘暴', desert_2: '干雷暴',
@@ -578,19 +698,13 @@
     const BIOMES = [
       {
         id: 'desert',
-        badgeBg: 'rgba(245, 158, 11, 0.22)',
-        badgeColor: '#fcd34d',
+        badgeBg: 'rgba(245, 158, 11, 0.22)', badgeColor: '#fcd34d',
         skyTop: '#231109', skyMid: '#5c2612', skyBot: '#9a491f',
         mtnFar: '#3a1a0d', mtnNear: '#522513',
-        ambient: [0.95, 0.82, 0.65],
-        lightColor: [1.0, 0.85, 0.45],
-        bloomThresh: 0.68, bloomInt: 0.6,
-        gravityMul: 1.0,
-        fluidDamage: 4,
-        fluidTop: [0.16, 0.65, 0.85, 0.65],
-        fluidBottom: [0.05, 0.25, 0.42, 0.88],
-        fluidFoam: [0.9, 0.96, 1.0, 0.85],
-        fluidCellRGB: [52, 165, 225, 195],
+        ambient: [0.95, 0.82, 0.65], lightColor: [1.0, 0.85, 0.45],
+        bloomThresh: 0.68, bloomInt: 0.6, gravityMul: 1.0, fluidDamage: 4,
+        fluidTop: [0.16, 0.65, 0.85, 0.65], fluidBottom: [0.05, 0.25, 0.42, 0.88],
+        fluidFoam: [0.9, 0.96, 1.0, 0.85], fluidCellRGB: [52, 165, 225, 195],
         rockRGB: [110, 68, 48], dirtRGB: [158, 98, 56], topRGB: [188, 128, 72], sandRGB: [236, 192, 108],
         archetypes: ['dunes', 'labyrinth'],
         weatherCycle: [
@@ -602,19 +716,13 @@
       },
       {
         id: 'abyss',
-        badgeBg: 'rgba(6, 182, 212, 0.22)',
-        badgeColor: '#67e8f9',
+        badgeBg: 'rgba(6, 182, 212, 0.22)', badgeColor: '#67e8f9',
         skyTop: '#030b1a', skyMid: '#071e36', skyBot: '#0d3659',
         mtnFar: '#06182c', mtnNear: '#0b2540',
-        ambient: [0.58, 0.82, 0.95],
-        lightColor: [0.35, 0.95, 1.0],
-        bloomThresh: 0.62, bloomInt: 0.8,
-        gravityMul: 0.62,
-        fluidDamage: 6,
-        fluidTop: [0.08, 0.58, 0.88, 0.68],
-        fluidBottom: [0.02, 0.14, 0.32, 0.9],
-        fluidFoam: [0.65, 0.95, 1.0, 0.9],
-        fluidCellRGB: [38, 155, 240, 200],
+        ambient: [0.58, 0.82, 0.95], lightColor: [0.35, 0.95, 1.0],
+        bloomThresh: 0.62, bloomInt: 0.8, gravityMul: 0.62, fluidDamage: 6,
+        fluidTop: [0.08, 0.58, 0.88, 0.68], fluidBottom: [0.02, 0.14, 0.32, 0.9],
+        fluidFoam: [0.65, 0.95, 1.0, 0.9], fluidCellRGB: [38, 155, 240, 200],
         rockRGB: [44, 64, 82], dirtRGB: [58, 92, 108], topRGB: [48, 168, 162], sandRGB: [185, 205, 192],
         archetypes: ['caverns', 'labyrinth'],
         weatherCycle: [
@@ -626,19 +734,13 @@
       },
       {
         id: 'volcano',
-        badgeBg: 'rgba(239, 68, 68, 0.26)',
-        badgeColor: '#fca5a5',
+        badgeBg: 'rgba(239, 68, 68, 0.26)', badgeColor: '#fca5a5',
         skyTop: '#160506', skyMid: '#3a0e0e', skyBot: '#6e1d12',
         mtnFar: '#270b0b', mtnNear: '#3d1310',
-        ambient: [0.78, 0.56, 0.52],
-        lightColor: [1.0, 0.55, 0.2],
-        bloomThresh: 0.56, bloomInt: 0.9,
-        gravityMul: 1.08,
-        fluidDamage: 32,
-        fluidTop: [1.0, 0.42, 0.08, 0.88],
-        fluidBottom: [0.65, 0.08, 0.02, 0.96],
-        fluidFoam: [1.0, 0.92, 0.45, 0.98],
-        fluidCellRGB: [255, 95, 24, 235],
+        ambient: [0.78, 0.56, 0.52], lightColor: [1.0, 0.55, 0.2],
+        bloomThresh: 0.56, bloomInt: 0.9, gravityMul: 1.08, fluidDamage: 32,
+        fluidTop: [1.0, 0.42, 0.08, 0.88], fluidBottom: [0.65, 0.08, 0.02, 0.96],
+        fluidFoam: [1.0, 0.92, 0.45, 0.98], fluidCellRGB: [255, 95, 24, 235],
         rockRGB: [48, 42, 46], dirtRGB: [88, 52, 44], topRGB: [128, 64, 42], sandRGB: [125, 108, 98],
         archetypes: ['caverns', 'dunes'],
         weatherCycle: [
@@ -650,19 +752,13 @@
       },
       {
         id: 'cryo',
-        badgeBg: 'rgba(167, 139, 250, 0.24)',
-        badgeColor: '#ddd6fe',
+        badgeBg: 'rgba(167, 139, 250, 0.24)', badgeColor: '#ddd6fe',
         skyTop: '#0b0e24', skyMid: '#1a2752', skyBot: '#2e477a',
         mtnFar: '#162347', mtnNear: '#23386b',
-        ambient: [0.78, 0.88, 1.0],
-        lightColor: [0.7, 0.9, 1.0],
-        bloomThresh: 0.62, bloomInt: 0.78,
-        gravityMul: 0.92,
-        fluidDamage: 14,
-        fluidTop: [0.35, 0.85, 1.0, 0.68],
-        fluidBottom: [0.08, 0.32, 0.65, 0.88],
-        fluidFoam: [0.95, 0.99, 1.0, 0.95],
-        fluidCellRGB: [110, 220, 255, 200],
+        ambient: [0.78, 0.88, 1.0], lightColor: [0.7, 0.9, 1.0],
+        bloomThresh: 0.62, bloomInt: 0.78, gravityMul: 0.92, fluidDamage: 14,
+        fluidTop: [0.35, 0.85, 1.0, 0.68], fluidBottom: [0.08, 0.32, 0.65, 0.88],
+        fluidFoam: [0.95, 0.99, 1.0, 0.95], fluidCellRGB: [110, 220, 255, 200],
         rockRGB: [62, 86, 128], dirtRGB: [98, 138, 178], topRGB: [215, 240, 255], sandRGB: [228, 242, 252],
         archetypes: ['caverns', 'floating'],
         weatherCycle: [
@@ -674,19 +770,13 @@
       },
       {
         id: 'acid',
-        badgeBg: 'rgba(132, 204, 22, 0.24)',
-        badgeColor: '#bef264',
+        badgeBg: 'rgba(132, 204, 22, 0.24)', badgeColor: '#bef264',
         skyTop: '#0d1908', skyMid: '#1e3811', skyBot: '#32591a',
         mtnFar: '#16290c', mtnNear: '#223e13',
-        ambient: [0.74, 0.92, 0.62],
-        lightColor: [0.65, 1.0, 0.3],
-        bloomThresh: 0.6, bloomInt: 0.78,
-        gravityMul: 1.0,
-        fluidDamage: 24,
-        fluidTop: [0.48, 0.95, 0.16, 0.72],
-        fluidBottom: [0.14, 0.38, 0.05, 0.92],
-        fluidFoam: [0.85, 1.0, 0.55, 0.92],
-        fluidCellRGB: [130, 235, 50, 210],
+        ambient: [0.74, 0.92, 0.62], lightColor: [0.65, 1.0, 0.3],
+        bloomThresh: 0.6, bloomInt: 0.78, gravityMul: 1.0, fluidDamage: 24,
+        fluidTop: [0.48, 0.95, 0.16, 0.72], fluidBottom: [0.14, 0.38, 0.05, 0.92],
+        fluidFoam: [0.85, 1.0, 0.55, 0.92], fluidCellRGB: [130, 235, 50, 210],
         rockRGB: [56, 66, 52], dirtRGB: [84, 96, 58], topRGB: [118, 178, 54], sandRGB: [188, 192, 88],
         archetypes: ['labyrinth', 'caverns'],
         weatherCycle: [
@@ -698,19 +788,13 @@
       },
       {
         id: 'asteroid',
-        badgeBg: 'rgba(192, 132, 252, 0.24)',
-        badgeColor: '#e9d5ff',
+        badgeBg: 'rgba(192, 132, 252, 0.24)', badgeColor: '#e9d5ff',
         skyTop: '#03030c', skyMid: '#120a2e', skyBot: '#24144f',
         mtnFar: '#120d28', mtnNear: '#1c153d',
-        ambient: [0.76, 0.72, 0.96],
-        lightColor: [0.78, 0.55, 1.0],
-        bloomThresh: 0.55, bloomInt: 0.88,
-        gravityMul: 0.38,
-        fluidDamage: 20,
-        fluidTop: [0.68, 0.28, 0.98, 0.72],
-        fluidBottom: [0.22, 0.06, 0.45, 0.92],
-        fluidFoam: [0.92, 0.75, 1.0, 0.95],
-        fluidCellRGB: [175, 85, 255, 210],
+        ambient: [0.76, 0.72, 0.96], lightColor: [0.78, 0.55, 1.0],
+        bloomThresh: 0.55, bloomInt: 0.88, gravityMul: 0.38, fluidDamage: 20,
+        fluidTop: [0.68, 0.28, 0.98, 0.72], fluidBottom: [0.22, 0.06, 0.45, 0.92],
+        fluidFoam: [0.92, 0.75, 1.0, 0.95], fluidCellRGB: [175, 85, 255, 210],
         rockRGB: [64, 58, 86], dirtRGB: [96, 86, 128], topRGB: [138, 122, 178], sandRGB: [172, 165, 198],
         archetypes: ['floating', 'caverns'],
         weatherCycle: [
@@ -998,6 +1082,11 @@
     const hudEnText = document.getElementById('hud-en-text');
     const hudEnBar = document.getElementById('hud-en-bar');
 
+    const stickZone = document.getElementById('touch-stick-zone');
+    const stickKnob = document.getElementById('touch-stick-knob');
+    const btnTouchMode = document.getElementById('btn-touch-mode');
+    const btnTouchBomb = document.getElementById('btn-touch-bomb');
+
     const overlayBanner = document.getElementById('overlay-banner');
     const bannerTitle = document.getElementById('banner-title');
     const bannerDesc = document.getElementById('banner-desc');
@@ -1012,6 +1101,32 @@
       if (sector <= 6) return 'A';
       if (sector <= 9) return 'S';
       return 'X';
+    }
+
+    // タッチハイブリッド状態
+    const touchState = {
+      stickId: null,
+      stickOriginX: 0,
+      stickOriginY: 0,
+      moveX: 0,
+      moveY: 0,
+      canvasId: null,
+      canvasClientX: 0,
+      canvasClientY: 0,
+      toolMode: 'dig', // 'dig' | 'build'
+      bombQueued: false,
+    };
+
+    function updateTouchButtonsUI() {
+      const dict = t();
+      if (touchState.toolMode === 'dig') {
+        btnTouchMode.textContent = dict.touchDig;
+        btnTouchMode.className = 'touch-btn mode-dig';
+      } else {
+        btnTouchMode.textContent = dict.touchBuild;
+        btnTouchMode.className = 'touch-btn mode-build';
+      }
+      btnTouchBomb.textContent = dict.touchBomb;
     }
 
     function applyStaticLanguageUI() {
@@ -1031,6 +1146,7 @@
       langButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
+      updateTouchButtonsUI();
     }
 
     function setLanguage(lang) {
@@ -1550,14 +1666,23 @@
     }
 
     // ========================================================================
-    // ゲーム初期化
+    // ゲーム初期化 & レスポンシブDPRリサイズ
     // ========================================================================
     const game = new SW.Game(canvas, {
-      autoResize: true,
+      autoResize: false,
       antialias: true,
       alpha: false,
+      pixelRatio: Math.min(typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1, 2),
     });
-    game.resize(window.innerWidth, window.innerHeight);
+
+    function handleViewportResize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      game.renderer.pixelRatio = dpr;
+      game.resize(window.innerWidth, window.innerHeight);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 80));
+    handleViewportResize();
 
     game.postProcessor.enabled = true;
     game.postProcessor.bloomEnabled = true;
@@ -1568,10 +1693,119 @@
       bgm.unlockAndPlay();
       window.removeEventListener('keydown', unlockAudio);
       window.removeEventListener('mousedown', unlockAudio);
+      window.removeEventListener('touchstart', unlockAudio);
     };
     window.addEventListener('keydown', unlockAudio);
     window.addEventListener('mousedown', unlockAudio);
+    window.addEventListener('touchstart', unlockAudio, { passive: true });
 
+    // ========================================================================
+    // 2Dハイブリッド・マルチタッチイベント処理
+    // ========================================================================
+    const STICK_MAX_R = 38;
+    const _touchWorldVec = new SW.Vector2();
+    const _touchScreenVec = new SW.Vector2();
+
+    stickZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (touchState.stickId === null && e.changedTouches.length > 0) {
+        const tc = e.changedTouches[0];
+        const rect = stickZone.getBoundingClientRect();
+        touchState.stickId = tc.identifier;
+        touchState.stickOriginX = rect.left + rect.width * 0.5;
+        touchState.stickOriginY = rect.top + rect.height * 0.5;
+        updateStickMove(tc.clientX, tc.clientY);
+      }
+    }, { passive: false });
+
+    function updateStickMove(cx, cy) {
+      let dx = cx - touchState.stickOriginX;
+      let dy = cy - touchState.stickOriginY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > STICK_MAX_R) {
+        dx = (dx / dist) * STICK_MAX_R;
+        dy = (dy / dist) * STICK_MAX_R;
+      }
+      stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      touchState.moveX = dx / STICK_MAX_R;
+      touchState.moveY = dy / STICK_MAX_R;
+    }
+
+    stickZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const tc = e.changedTouches[i];
+        if (tc.identifier === touchState.stickId) {
+          updateStickMove(tc.clientX, tc.clientY);
+        }
+      }
+    }, { passive: false });
+
+    function resetStick(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.stickId) {
+          touchState.stickId = null;
+          touchState.moveX = 0;
+          touchState.moveY = 0;
+          stickKnob.style.transform = 'translate(0px, 0px)';
+        }
+      }
+    }
+    stickZone.addEventListener('touchend', resetStick);
+    stickZone.addEventListener('touchcancel', resetStick);
+
+    btnTouchMode.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      touchState.toolMode = touchState.toolMode === 'dig' ? 'build' : 'dig';
+      updateTouchButtonsUI();
+    }, { passive: false });
+
+    btnTouchBomb.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      touchState.bombQueued = true;
+    }, { passive: false });
+
+    // キャンバス上の直接タッチ干渉（マルチタッチ独立）
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (touchState.canvasId === null && e.changedTouches.length > 0) {
+        const tc = e.changedTouches[0];
+        if (tc.identifier !== touchState.stickId) {
+          touchState.canvasId = tc.identifier;
+          touchState.canvasClientX = tc.clientX;
+          touchState.canvasClientY = tc.clientY;
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const tc = e.changedTouches[i];
+        if (tc.identifier === touchState.canvasId) {
+          touchState.canvasClientX = tc.clientX;
+          touchState.canvasClientY = tc.clientY;
+        }
+      }
+    }, { passive: false });
+
+    function resetCanvasTouch(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.canvasId) {
+          touchState.canvasId = null;
+        }
+      }
+    }
+    canvas.addEventListener('touchend', resetCanvasTouch);
+    canvas.addEventListener('touchcancel', resetCanvasTouch);
+
+    // ========================================================================
+    // ゲーム状態とセクター構築
+    // ========================================================================
     const state = {
       sector: 1,
       biome: BIOMES[0],
@@ -1592,7 +1826,7 @@
       bombCooldown: 0,
       gameOver: false,
       sectorClear: false,
-      bannerData: null, // 言語切替時に再描画できるよう保持
+      bannerData: null,
       beamActive: false,
       beamMode: 'dig',
       beamX: 0,
@@ -1929,7 +2163,10 @@
         game.audio.setMasterVolume(game.audio.muted ? 0 : 0.65);
       }
 
-      if (state.gameOver || state.sectorClear) return;
+      if (state.gameOver || state.sectorClear) {
+        touchState.bombQueued = false;
+        return;
+      }
 
       const drone = state.drone;
       const biome = state.biome;
@@ -2019,11 +2256,15 @@
         flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5.0);
       }
 
-      let ix = 0, iy = 0;
+      // キーボード + バーチャルアナログスティック統合入力
+      let ix = touchState.moveX;
+      let iy = touchState.moveY;
       if (inp.isKeyDown('KeyA') || inp.isKeyDown('ArrowLeft')) ix -= 1;
       if (inp.isKeyDown('KeyD') || inp.isKeyDown('ArrowRight')) ix += 1;
       if (inp.isKeyDown('KeyW') || inp.isKeyDown('ArrowUp')) iy -= 1;
       if (inp.isKeyDown('KeyS') || inp.isKeyDown('ArrowDown')) iy += 1;
+      const inLen = Math.hypot(ix, iy);
+      if (inLen > 1) { ix /= inLen; iy /= inLen; }
 
       const thrust = 860;
       drone.vx += ix * thrust * dt;
@@ -2049,19 +2290,33 @@
       droneLight.setPosition(drone.x, drone.y);
       game.audio.setListener(drone.x, drone.y, drone.vx, drone.vy);
 
-      const mx = inp.mouseWorld.x;
-      const my = inp.mouseWorld.y;
-      const distMouse = Math.hypot(mx - drone.x, my - drone.y);
+      // マウス + 直接タッチ地形干渉
+      let aimX = inp.mouseWorld.x;
+      let aimY = inp.mouseWorld.y;
+      let wantDig = inp.isMouseDown(0);
+      let wantBuild = inp.isMouseDown(2) || inp.isKeyDown('KeyE');
+
+      if (touchState.canvasId !== null) {
+        const rect = canvas.getBoundingClientRect();
+        _touchScreenVec.set(touchState.canvasClientX - rect.left, touchState.canvasClientY - rect.top);
+        SW.Projector2D.toWorld(_touchScreenVec, scene.camera, _touchWorldVec);
+        aimX = _touchWorldVec.x;
+        aimY = _touchWorldVec.y;
+        if (touchState.toolMode === 'dig') wantDig = true;
+        else wantBuild = true;
+      }
+
+      const distAim = Math.hypot(aimX - drone.x, aimY - drone.y);
       const maxRange = 285;
-      let targetX = mx;
-      let targetY = my;
-      if (distMouse > maxRange && distMouse > 1) {
-        targetX = drone.x + ((mx - drone.x) / distMouse) * maxRange;
-        targetY = drone.y + ((my - drone.y) / distMouse) * maxRange;
+      let targetX = aimX;
+      let targetY = aimY;
+      if (distAim > maxRange && distAim > 1) {
+        targetX = drone.x + ((aimX - drone.x) / distAim) * maxRange;
+        targetY = drone.y + ((aimY - drone.y) / distAim) * maxRange;
       }
 
       state.beamActive = false;
-      if (inp.isMouseDown(0)) {
+      if (wantDig) {
         state.beamActive = true;
         state.beamMode = 'dig';
         state.beamX = targetX;
@@ -2074,7 +2329,7 @@
         } else if (res.hitHard && Math.random() < 0.2) {
           sparkParticles.burst(3, targetX, targetY);
         }
-      } else if ((inp.isMouseDown(2) || inp.isKeyDown('KeyE')) && state.energy >= 2) {
+      } else if (wantBuild && state.energy >= 2) {
         state.beamActive = true;
         state.beamMode = 'build';
         state.beamX = targetX;
@@ -2091,15 +2346,19 @@
       state.energy = Math.min(100, state.energy + regenRate * dt);
       if (state.bombCooldown > 0) state.bombCooldown -= dt;
 
+      const bombTriggered = inp.isKeyJustPressed('Space') || touchState.bombQueued;
+      touchState.bombQueued = false;
       const bombCost = Math.min(35, 24 + state.sector);
-      if (inp.isKeyJustPressed('Space') && state.energy >= bombCost && state.bombCooldown <= 0) {
+      if (bombTriggered && state.energy >= bombCost && state.bombCooldown <= 0) {
         state.energy -= bombCost;
         state.bombCooldown = 0.45;
         const bomb = new SW.Entity2D(SW.Texture2D.createRadialGradient(20, [255, 220, 90, 255], [255, 80, 10, 0]), 16, 16);
         bomb.x = drone.x;
         bomb.y = drone.y + 10;
-        bomb.vx = drone.vx * 0.6 + (mx - drone.x) * 1.1;
-        bomb.vy = drone.vy * 0.4 + (my - drone.y) * 1.1 - 60;
+        const throwDx = touchState.canvasId !== null ? (aimX - drone.x) : (inp.mouseWorld.x - drone.x);
+        const throwDy = touchState.canvasId !== null ? (aimY - drone.y) : (inp.mouseWorld.y - drone.y);
+        bomb.vx = drone.vx * 0.6 + SW.clamp(throwDx, -280, 280) * 1.1;
+        bomb.vy = drone.vy * 0.4 + SW.clamp(throwDy, -280, 280) * 1.1 - 60;
         bomb.zIndex = 18;
         bomb.setCollider(SW.Collider2D.circle(7, { restitution: 0.4 }));
         bomb._fuse = 0.85;
