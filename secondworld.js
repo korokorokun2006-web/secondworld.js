@@ -1,22 +1,42 @@
 /**
- * ============================================================================
- * Secondworld.js (SW) - Next-Generation Pure 2D WebGL2/1 Game Engine
- * ============================================================================
- * Part of the Dimensional Trilogy:
- *   - Secondworld.js (2D)
- *   - Thirdworld.js  (3D)
- *   - Fourworld.js   (4D)
+ * Thirdworld.js v1.0.0 (Pure 3D Native WebGL - Standard 3D Game Engine)
  *
- * Architecture Principles:
- *   1. Zero External Dependencies (Pure WebGL 2.0/1.0 + Web Audio API)
- *   2. Zero-GC Hot Paths (Pre-allocated TypedArrays & Scratch Instances)
- *   3. Universal Module (ESM + window.SW / globalThis.SW / Secondworld)
- *   4. Complete Resource Disposal (.dispose() on all GPU/Audio/DOM classes)
+ * MIT License
  *
- * @version 1.0.0
- * @license MIT
- * ============================================================================
+ * Copyright (c) 2026 Thirdworld.js Contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
+
+/**
+ * Thirdworld.js root namespace.
+ * @namespace TW
+ */
+
+const TW = {
+  VERSION: '1.0.0',
+  EPSILON: 1e-6,
+  DEG2RAD: Math.PI / 180,
+  RAD2DEG: 180 / Math.PI,
+  _plugins: [],
+  _pluginMap: new Set()
+};
 
 // ============================================================================
 // CHAPTER 0: Core, EventEmitter & Plugin Architecture
