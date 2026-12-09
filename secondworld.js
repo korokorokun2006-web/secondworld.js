@@ -29,15 +29,6 @@
  * @namespace SW
  */
 
-const SW = {
-  VERSION: '1.0.0',
-  EPSILON: 1e-6,
-  DEG2RAD: Math.PI / 180,
-  RAD2DEG: 180 / Math.PI,
-  _plugins: [],
-  _pluginMap: new Set()
-};
-
 // ============================================================================
 // CHAPTER 0: Core, EventEmitter & Plugin Architecture
 // ============================================================================
