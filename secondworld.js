@@ -1,9 +1,9 @@
 /**
- * Thirdworld.js v1.0.0 (Pure 3D Native WebGL - Standard 3D Game Engine)
+ * Secondworld.js v1.0.0 (Pure 2D Native WebGL - Standard 2D Game Engine)
  *
  * MIT License
  *
- * Copyright (c) 2026 Thirdworld.js Contributors
+ * Copyright (c) 2026 Secondworld.js Contributors
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,11 +25,11 @@
  */
 
 /**
- * Thirdworld.js root namespace.
- * @namespace TW
+ * Secondworld.js root namespace.
+ * @namespace SW
  */
 
-const TW = {
+const SW = {
   VERSION: '1.0.0',
   EPSILON: 1e-6,
   DEG2RAD: Math.PI / 180,
