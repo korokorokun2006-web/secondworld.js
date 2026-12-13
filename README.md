@@ -11,9 +11,10 @@
 Built from scratch without PixiJS, Phaser, or external physics libraries—featuring a Zero-GC sprite & polygon batcher, 2D normal-mapped lighting with real-time raycasted soft shadows, 2D physical spring water, pixel-destructible terrain, Voronoi rigid-body shatter, and dynamic Japanese/multibyte bitmap fonts.
 
 > Part of the **Dimensional Trilogy**:
-> - **Secondworld.js (`SW`)** — Pure 2D WebGL Game Engine *(This Repository)*
-> - **Thirdworld.js (`TW`)** — Pure 3D WebGL Game Engine
-> - **Fourworld.js (`FW`)** — Pure 4D WebGL Game Engine
+> - **Secondworld.js (`SW`)** — Pure 2D WebGL Game Engine ([![Secondworld.js](https://shields.io)](https://github.com/korokorokun2006-web/secondworld.js))
+> - **Thirdworld.js (`TW`)** — Pure 3D WebGL Game Engine ([![Thirdworld.js](https://shields.io)](https://github.com/korokorokun2006-web/thirdworld.js
+))
+> - **Fourworld.js (`FW`)** — Pure 4D WebGL Game Engine ([![Fourworld.js](https://shields.io)](https://github.com/korokorokun2006-web/fourworld.js))
 
 ---
 
