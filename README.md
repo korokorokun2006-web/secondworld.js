@@ -2,10 +2,10 @@
 
 **English** | [日本語](./README.ja.md)
 
-[![Zero Dependencies](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![WebGL Native](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![Zero-GC](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![License: MIT](https://shields.io)](LICENSE)
+[![Zero Dependencies](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
+[![WebGL Native](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
+[![Zero-GC](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
+[![License: MIT](./banner-2d.jpg)](LICENSE)
 
 **A pure, zero-dependency 2D native WebGL game engine.**
 Built from scratch without PixiJS, Phaser, or external physics libraries—featuring a Zero-GC sprite & polygon batcher, 2D normal-mapped lighting with real-time raycasted soft shadows, 2D physical spring water, pixel-destructible terrain, Voronoi rigid-body shatter, and dynamic Japanese/multibyte bitmap fonts.
