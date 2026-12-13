@@ -11,9 +11,9 @@
 PixiJSやPhaser、外部物理エンジンを一切使わずゼロから構築。Zero-GCスプライト＆ポリゴンバッチ描画、法線マップ対応2Dライティング＆リアルタイムソフトシャドウ、2D物理水面シミュレーション、ピクセル破壊可能地形、ボロノイ破砕、動的日本語ビットマップフォントまでを単一ファイルに統合しています。
 
 > **Dimensional Trilogy（次元三部作）**:
-> - **Secondworld.js (`SW`)** — 純粋2D WebGLゲームエンジン *（本リポジトリ）*
-> - **Thirdworld.js (`TW`)** — 純粋3D WebGLゲームエンジン
-> - **Fourworld.js (`FW`)** — 純粋4D WebGLゲームエンジン
+> - **Secondworld.js (`SW`)** — 純粋2D WebGLゲームエンジン([![Secondworld.js](https://shields.io)](https://github.com/korokorokun2006-web/secondworld.js))
+> - **Thirdworld.js (`TW`)** — 純粋3D WebGLゲームエンジン([![Thirdworld.js](https://shields.io)](https://github.com/korokorokun2006-web/thirdworld.js))
+> - **Fourworld.js (`FW`)** — 純粋4D WebGLゲームエンジン([![Fourworld.js](https://shields.io)](https://github.com/korokorokun2006-web/fourworld.js))
 
 ---
 
