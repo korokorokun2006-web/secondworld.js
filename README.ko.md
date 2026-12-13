@@ -3,7 +3,9 @@
 [English](./README.md) | [日本語](./README.ja.md) | **한국어**
 
 [![Zero Dependencies/WebGL Native/Zero-GC](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![License: MIT](./LICENSE)](LICENSE)
+[![License(English): MIT](./LICENSE)](LICENSE)
+[![License(日本語): MIT](./LICENSE.ja)](LICENSE.ja)
+[![License(한국어): MIT](./LICENSE.ko)](LICENSE.ko)
 
 **외부 라이브러리 의존성 제로 · 차세대 퓨어 2D 네이티브 WebGL 게임 엔진.**
 PixiJS나 Phaser, 외부 물리 엔진을 전혀 사용하지 않고 바닥부터 구축했습니다. Zero-GC 스프라이트 및 폴리곤 배치 렌더링, 노멀 맵 대응 2D 라이팅 및 실시간 소프트 섀도우, 2D 물리 수면 시뮬레이션, 픽셀 파괴 가능 지형, 보로노이 파쇄, 동적 다국어/한글 비트맵 폰트까지 단일 파일에 통합되어 있습니다.
