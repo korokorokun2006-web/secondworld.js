@@ -1,6 +1,6 @@
 # Secondworld.js (`v1.0.0`)
 
-**English** | [日本語](./README.ja.md)
+**English** | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
 [![Zero Dependencies/WebGL Native/Zero-GC](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
 [![License: MIT](./LICENSE)](LICENSE)
