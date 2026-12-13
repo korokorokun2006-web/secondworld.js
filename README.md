@@ -3,7 +3,9 @@
 **English** | [日本語](./README.ja.md) | [한국어](./README.ko.md)
 
 [![Zero Dependencies/WebGL Native/Zero-GC](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![License: MIT](./LICENSE)](LICENSE)
+[![License(English): MIT](./LICENSE)](LICENSE)
+[![License(日本語): MIT](./LICENSE.ja)](LICENSE.ja)
+[![License(한국어): MIT](./LICENSE.ko)](LICENSE.ko)
 
 **A pure, zero-dependency 2D native WebGL game engine.**
 Built from scratch without PixiJS, Phaser, or external physics libraries—featuring a Zero-GC sprite & polygon batcher, 2D normal-mapped lighting with real-time raycasted soft shadows, 2D physical spring water, pixel-destructible terrain, Voronoi rigid-body shatter, and dynamic Japanese/multibyte bitmap fonts.
