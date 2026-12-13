@@ -3,7 +3,9 @@
 [English](./README.md) | **日本語** | [한국어](./README.ko.md)
 
 [![Zero Dependencies/WebGL Native/Zero-GC](./banner-2d.jpg)](https://korokorokun2006-web.github.io/secondworld.js/)
-[![License: MIT](./LICENSE)](LICENSE)
+[![License(English): MIT](./LICENSE)](LICENSE)
+[![License(日本語): MIT](./LICENSE.ja)](LICENSE.ja)
+[![License(한국어): MIT](./LICENSE.ko)](LICENSE.ko)
 
 **外部ライブラリ依存ゼロ・次世代ピュア2DネイティブWebGLゲームエンジン。**
 PixiJSやPhaser、外部物理エンジンを一切使わずゼロから構築。Zero-GCスプライト＆ポリゴンバッチ描画、法線マップ対応2Dライティング＆リアルタイムソフトシャドウ、2D物理水面シミュレーション、ピクセル破壊可能地形、ボロノイ破砕、動的日本語ビットマップフォントまでを単一ファイルに統合しています。
