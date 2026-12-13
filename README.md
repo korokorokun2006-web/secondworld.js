@@ -2,7 +2,7 @@
 
 **English** | [日本語](./README.ja.md)
 
-[![Zero Dependencies](https://korokorokun2006-web.github.io/secondworld.js/)](https://korokorokun2006-web.github.io/secondworld.js/)
+[![Zero Dependencies](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
 [![WebGL Native](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
 [![Zero-GC](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
 [![License: MIT](https://shields.io)](LICENSE)
