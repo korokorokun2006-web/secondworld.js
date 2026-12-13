@@ -2,7 +2,9 @@ Secondworld.js (v1.0.0)
 
 English | 日本語
 
-
+[![License: MIT](https://shields.io)](LICENSE)
+[![Zero Dependencies](https://shields.io)]()
+[![WebGL](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
 
 A pure, zero-dependency 2D native WebGL game engine.
 Built from scratch without PixiJS, Phaser, or external physics libraries—featuring a Zero-GC sprite & polygon batcher, 2D normal-mapped lighting with real-time raycasted soft shadows, 2D physical spring water, pixel-destructible terrain, Voronoi rigid-body shatter, and dynamic Japanese/multibyte bitmap fonts.
@@ -78,10 +80,3 @@ Dependencies
 📄 License
 
 MIT License © 2026 Secondworld.js Contributors
-
-
-
-
-[![License: MIT](https://shields.io)](LICENSE)
-[![Zero Dependencies](https://shields.io)]()
-[![WebGL](https://shields.io)](https://korokorokun2006-web.github.io/secondworld.js/)
