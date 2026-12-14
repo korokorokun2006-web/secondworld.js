@@ -36,7 +36,7 @@
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       right: max(10px, env(safe-area-inset-right));
-      z-index: 40;
+      z-index: 60;
       display: flex;
       gap: 3px;
       padding: 3px;
@@ -360,6 +360,169 @@
     .banner-btn:hover {
       background: #7dd3fc;
     }
+
+    /* デモ版ステータスバッジ（画面右上・言語バー直下） */
+    #demo-badge {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 34px);
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 6px 9px;
+      background: rgba(8, 13, 24, 0.80);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 7px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.48);
+      font-size: clamp(9.5px, 1.8vw, 10.5px);
+      line-height: 1.3;
+    }
+    #demo-badge.visible {
+      display: flex;
+    }
+    .demo-badge-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #93c5fd;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .demo-timer-pill {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #67e8f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+    }
+    .demo-timer-pill.low {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fca5a5;
+    }
+    .demo-badge-link {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.24), rgba(59, 130, 246, 0.24));
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .demo-badge-link:hover {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.42), rgba(59, 130, 246, 0.42));
+      color: #ecfeff;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+    }
+
+    /* 購入誘導モーダル（ネオン・サイバー・ダークUI） */
+    #demo-lock-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    #demo-lock-modal.active {
+      display: flex;
+    }
+    .demo-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: clamp(22px, 4.5vw, 32px) clamp(20px, 5vw, 34px);
+      text-align: center;
+      background: linear-gradient(160deg, rgba(11, 18, 36, 0.96), rgba(7, 11, 24, 0.98));
+      border: 1.5px solid rgba(34, 211, 238, 0.65);
+      border-radius: 14px;
+      box-shadow: 0 0 38px rgba(34, 211, 238, 0.26), 0 18px 50px rgba(0, 0, 0, 0.85);
+    }
+    .demo-modal-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f0abfc;
+      background: rgba(192, 38, 211, 0.18);
+      border: 1px solid rgba(232, 121, 249, 0.5);
+    }
+    .demo-modal-card h2 {
+      font-size: clamp(20px, 4.2vw, 25px);
+      font-weight: 800;
+      color: #67e8f9;
+      text-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+      margin-bottom: 8px;
+    }
+    .demo-modal-reason {
+      font-size: clamp(12px, 2.4vw, 13px);
+      font-weight: 700;
+      color: #fcd34d;
+      margin-bottom: 12px;
+    }
+    .demo-modal-desc {
+      font-size: clamp(13px, 2.6vw, 14.5px);
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+    .demo-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: clamp(14px, 2.8vw, 15.5px);
+      font-weight: 800;
+      text-decoration: none;
+      color: #04121d;
+      background: linear-gradient(90deg, #22d3ee, #34d399);
+      border: 1px solid #a5f3fc;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.55);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .demo-cta-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 30px rgba(52, 211, 153, 0.75);
+    }
+    .demo-replay-btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: clamp(12.5px, 2.5vw, 13.5px);
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .demo-replay-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -448,8 +611,38 @@
     </div>
   </div>
 
+  <!-- デモ版バッジ -->
+  <div id="demo-badge">
+    <div class="demo-badge-top">
+      <span id="demo-badge-label">DEMO VERSION (Max 10min / Sector 1-3)</span>
+      <span id="demo-badge-timer" class="demo-timer-pill">10:00</span>
+    </div>
+    <a id="demo-badge-link" class="demo-badge-link" href="#" target="_blank" rel="noopener noreferrer">Get Full Version ($1.99)</a>
+  </div>
+
+  <!-- 購入誘導モーダル（ロック画面） -->
+  <div id="demo-lock-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div class="demo-modal-card">
+      <div class="demo-modal-tag">DEMO LIMIT</div>
+      <h2 id="demo-modal-title"></h2>
+      <div id="demo-modal-reason" class="demo-modal-reason"></div>
+      <p id="demo-modal-desc" class="demo-modal-desc"></p>
+      <div class="demo-modal-actions">
+        <a id="demo-cta-btn" class="demo-cta-btn" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <button id="demo-replay-btn" class="demo-replay-btn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import SW from './secondworld.js';
+
+    // ========================================================================
+    // ビルド切り替え定数 (Cloudflare 無料デモ版 / itch.io 完全無制限版)
+    // ========================================================================
+    const IS_DEMO_MODE = true;
+    const DEMO_TIME_LIMIT_SEC = 600; // 10分 = 600秒
+    const ITCH_STORE_URL = "https://unlimited-game-maker.itch.io/";
 
     // ========================================================================
     // 多言語辞書 (I18N)
@@ -489,6 +682,15 @@
         reasonFluid: (fluidName) => `${fluidName}に沈みました。`,
         reasonLightning: '落雷・放電に直撃しました。',
         reasonEnemy: '敵ドローンに撃破されました。',
+        demoBadgeLabel: 'DEMO VERSION (Max 10min / Sector 1-3)',
+        demoBadgeBtn: 'Get Full Version ($1.99)',
+        demoLockTitleSector: '無料デモ版はここまで！',
+        demoLockTitleTime: 'デモ版の制限時間に達しました！',
+        demoLockSubSector: (sec) => `セクター ${sec} クリア達成！（デモ版上限：Sector 1-3）`,
+        demoLockSubTime: 'プレイ時間が上限の 10:00 に達しました。',
+        demoLockDesc: '完全版（$1.99）では時間無制限、無限のステージ、すべての機能がアンロックされます。',
+        demoLockCta: 'itch.io で完全版を購入 ($1.99)',
+        demoLockReplay: 'もう一度デモを最初から遊ぶ',
         biomes: {
           desert: '砂漠の嵐', abyss: '深海の海底遺跡', volcano: 'マグマ火山帯',
           cryo: '氷結のクリスタル洞窟', acid: '酸の雨が降る毒沼', asteroid: '低重力小惑星帯',
@@ -540,6 +742,15 @@
         reasonFluid: (fluidName) => `Submerged in ${fluidName}.`,
         reasonLightning: 'Struck directly by lightning discharge.',
         reasonEnemy: 'Destroyed by patrol drone.',
+        demoBadgeLabel: 'DEMO VERSION (Max 10min / Sector 1-3)',
+        demoBadgeBtn: 'Get Full Version ($1.99)',
+        demoLockTitleSector: 'DEMO LIMIT REACHED!',
+        demoLockTitleTime: 'DEMO TIME LIMIT REACHED!',
+        demoLockSubSector: (sec) => `Sector ${sec} Cleared! (Demo Limit: Sector 1-3)`,
+        demoLockSubTime: 'Active playtime reached the 10:00 demo limit.',
+        demoLockDesc: 'The Full Version ($1.99) unlocks unlimited playtime, infinite stages, and all features.',
+        demoLockCta: 'Get Full Version on itch.io ($1.99)',
+        demoLockReplay: 'Replay Demo',
         biomes: {
           desert: 'Desert Storm', abyss: 'Abyssal Ruins', volcano: 'Magma Caldera',
           cryo: 'Cryo Crystal Cavern', acid: 'Acidic Toxic Swamp', asteroid: 'Low-G Asteroid Belt',
@@ -591,6 +802,15 @@
         reasonFluid: (fluidName) => `${fluidName}에 침수되었습니다.`,
         reasonLightning: '낙뢰·방전에 직격당했습니다.',
         reasonEnemy: '적 순찰 드론에게 격파되었습니다.',
+        demoBadgeLabel: 'DEMO VERSION (Max 10min / Sector 1-3)',
+        demoBadgeBtn: 'Get Full Version ($1.99)',
+        demoLockTitleSector: '무료 데모 버전은 여기까지!',
+        demoLockTitleTime: '데모 제한 시간에 도달했습니다!',
+        demoLockSubSector: (sec) => `섹터 ${sec} 클리어! (데모 상한: Sector 1-3)`,
+        demoLockSubTime: '누적 플레이 시간이 상한인 10:00에 도달했습니다.',
+        demoLockDesc: '완전판($1.99)에서는 시간 무제한, 무한 스테이지, 모든 기능이 잠금 해제됩니다.',
+        demoLockCta: 'itch.io에서 완전판 구매 ($1.99)',
+        demoLockReplay: '데모 처음부터 다시 플레이',
         biomes: {
           desert: '사막의 폭풍', abyss: '심해의 해저 유적', volcano: '마그마 화산 지대',
           cryo: '빙결 크리스탈 동굴', acid: '산성비가 내리는 독늪', asteroid: '저중력 소행성대',
@@ -642,6 +862,15 @@
         reasonFluid: (fluidName) => `沉入${fluidName}中。`,
         reasonLightning: '遭到雷击或电浆放电直击。',
         reasonEnemy: '被敌方巡逻无人机击毁。',
+        demoBadgeLabel: 'DEMO VERSION (Max 10min / Sector 1-3)',
+        demoBadgeBtn: 'Get Full Version ($1.99)',
+        demoLockTitleSector: '免费试玩版到此为止！',
+        demoLockTitleTime: '已达到试玩版时间上限！',
+        demoLockSubSector: (sec) => `第 ${sec} 星区通关！（试玩版上限：Sector 1-3）`,
+        demoLockSubTime: '累计游玩时间已达到 10:00 上限。',
+        demoLockDesc: '购买完整版（$1.99）即可解锁无限游玩时间、无限关卡与全部功能。',
+        demoLockCta: '在 itch.io 购买完整版 ($1.99)',
+        demoLockReplay: '从头重玩试玩版',
         biomes: {
           desert: '沙漠风暴', abyss: '深海海底遗迹', volcano: '岩浆火山带',
           cryo: '冰结水晶洞窟', acid: '酸雨毒沼', asteroid: '低重力小行星带',
@@ -1121,6 +1350,20 @@
     const bannerDesc = document.getElementById('banner-desc');
     const bannerBtn = document.getElementById('banner-btn');
 
+    const demoBadge = document.getElementById('demo-badge');
+    const demoBadgeLabel = document.getElementById('demo-badge-label');
+    const demoBadgeTimer = document.getElementById('demo-badge-timer');
+    const demoBadgeLink = document.getElementById('demo-badge-link');
+    const demoLockModal = document.getElementById('demo-lock-modal');
+    const demoModalTitle = document.getElementById('demo-modal-title');
+    const demoModalReason = document.getElementById('demo-modal-reason');
+    const demoModalDesc = document.getElementById('demo-modal-desc');
+    const demoCtaBtn = document.getElementById('demo-cta-btn');
+    const demoReplayBtn = document.getElementById('demo-replay-btn');
+
+    demoBadgeLink.href = ITCH_STORE_URL;
+    demoCtaBtn.href = ITCH_STORE_URL;
+
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     function getDangerRank(sector) {
@@ -1176,6 +1419,8 @@
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
       updateTouchButtonsUI();
+      updateDemoBadge();
+      refreshDemoLockModalText();
     }
 
     function setLanguage(lang) {
@@ -1856,6 +2101,9 @@
       laserSfxCooldown: 0,
       gameOver: false,
       sectorClear: false,
+      demoPlayTime: 0,
+      demoLocked: false,
+      demoLockReason: null,
       bannerData: null,
       beamActive: false,
       beamMode: 'dig',
@@ -1881,6 +2129,10 @@
     let sparkParticles = null;
 
     function buildSector(sectorNum, resetScore = false) {
+      if (IS_DEMO_MODE && !resetScore && sectorNum > 3) {
+        triggerDemoLock('sector');
+        return;
+      }
       if (resetScore) {
         state.score = 0;
         state.sector = 1;
@@ -2112,6 +2364,60 @@
       }
     }
 
+    function formatDemoTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateDemoBadge() {
+      if (!IS_DEMO_MODE) {
+        demoBadge.classList.remove('visible');
+        return;
+      }
+      const dict = t();
+      demoBadge.classList.add('visible');
+      demoBadgeLabel.textContent = dict.demoBadgeLabel;
+      demoBadgeLink.textContent = dict.demoBadgeBtn;
+      const remain = Math.max(0, DEMO_TIME_LIMIT_SEC - state.demoPlayTime);
+      demoBadgeTimer.textContent = formatDemoTime(remain);
+      demoBadgeTimer.classList.toggle('low', remain <= 60);
+    }
+
+    function refreshDemoLockModalText() {
+      if (!state.demoLocked) return;
+      const dict = t();
+      const isTime = state.demoLockReason === 'time';
+      demoModalTitle.textContent = isTime ? dict.demoLockTitleTime : dict.demoLockTitleSector;
+      demoModalReason.textContent = isTime ? dict.demoLockSubTime : dict.demoLockSubSector(state.sector);
+      demoModalDesc.textContent = dict.demoLockDesc;
+      demoCtaBtn.textContent = dict.demoLockCta;
+      demoReplayBtn.textContent = dict.demoLockReplay;
+    }
+
+    function triggerDemoLock(reason) {
+      if (!IS_DEMO_MODE || state.demoLocked) return;
+      state.demoLocked = true;
+      state.demoLockReason = reason;
+      state.beamActive = false;
+      overlayBanner.classList.remove('active');
+      updateDemoBadge();
+      refreshDemoLockModalText();
+      demoLockModal.classList.add('active');
+    }
+
+    function replayDemo() {
+      state.demoPlayTime = 0;
+      state.demoLocked = false;
+      state.demoLockReason = null;
+      demoLockModal.classList.remove('active');
+      updateDemoBadge();
+      buildSector(1, true);
+    }
+
+    demoReplayBtn.addEventListener('click', replayDemo);
+
     function refreshActiveBannerText() {
       const b = state.bannerData;
       if (!b) return;
@@ -2181,6 +2487,10 @@
     // メインゲームロジック
     // ========================================================================
     function updateGameplay(dt) {
+      if (state.demoLocked) {
+        touchState.bombQueued = false;
+        return;
+      }
       state.elapsed += dt;
       const inp = game.input;
 
@@ -2196,6 +2506,16 @@
       if (state.gameOver || state.sectorClear) {
         touchState.bombQueued = false;
         return;
+      }
+
+      if (IS_DEMO_MODE) {
+        state.demoPlayTime += dt;
+        if (state.demoPlayTime >= DEMO_TIME_LIMIT_SEC) {
+          state.demoPlayTime = DEMO_TIME_LIMIT_SEC;
+          triggerDemoLock('time');
+          return;
+        }
+        updateDemoBadge();
       }
 
       const drone = state.drone;
@@ -2477,6 +2797,10 @@
         const bonus = Math.floor(state.hp * 5 + state.timeLeft * 10);
         state.score += 500 + bonus;
         game.audio.playSynth('coin', state.beacon.x, state.beacon.y, 0.5);
+        if (IS_DEMO_MODE && state.sector >= 3) {
+          triggerDemoLock('sector');
+          return;
+        }
         state.bannerData = {
           type: 'clear',
           bonus,
